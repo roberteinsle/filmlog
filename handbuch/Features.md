@@ -73,12 +73,30 @@ See [Cinema charts](Cinema-Charts.md).
 
 Pick a year and optionally a month.
 
+### Year in review (Jahresrückblick)
+
+Shown at the top while a whole year is selected; picking a month goes straight to the statistics.
+
+- A ticket with your top posters, plus viewings, films, days with a film and hours
+- Viewings per month and per weekday with your strongest month and day. Two winners are both named, with three or more none is
+- Longest streak of consecutive days with a film, and the first viewing of the year
+- First viewings and rewatches (compared with your whole diary), films released in that year and the oldest film
+- Five films: most watched first, then by your latest rating
+- Films you have never rated, each with a link to add the rating
+- Average and distribution of your ratings, if there are any
+
+### Statistics and film list
+
 - Number of viewings, number of distinct films, hours watched and average rating
 - Top genres and favourite directors (by count and by average rating from two rated films)
 - **Gegen den Strom**: where your latest rating differs most from TMDB (films with at least 500 votes)
-- **Lücken**: collections where you have seen some, but not all released parts, with the missing ones
+- **Gesehene Filme**: every film of the year or month as a poster, last seen first, with date, latest rating and number of viewings; 24 at a time
 
 Counting is per viewing: a film watched twice counts twice for viewings, hours, genres and directors, but once for films.
+
+### Gaps (Lücken)
+
+A page of its own at `/luecken`, linked at the end of the review: collections where you have seen some, but not all released parts, with the missing ones. It covers your whole diary and does not depend on the selected year.
 
 ## Settings (Einstellungen)
 

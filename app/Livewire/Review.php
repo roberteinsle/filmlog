@@ -2,8 +2,6 @@
 
 namespace App\Livewire;
 
-use App\Console\Commands\RefreshCollections;
-use App\Services\CollectionGaps;
 use App\Services\ReviewStats;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Computed;
@@ -12,18 +10,20 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 
 /**
- * Rückblick: Jahres- und Monatsstatistik, „Gegen den Strom“ und „Lücken“ in Filmreihen.
+ * Rückblick: Jahresrückblick in Szenen, Jahres- und Monatsstatistik und die gesehenen Filme des Zeitraums.
  */
 #[Title('Rückblick')]
 class Review extends Component
 {
+    private const int MOVIES_PER_PAGE = 24;
+
     #[Url(as: 'jahr', except: '')]
     public string $year = '';
 
     #[Url(as: 'monat', except: '')]
     public string $month = '';
 
-    public bool $collectionsRequested = false;
+    public int $movieLimit = self::MOVIES_PER_PAGE;
 
     /**
      * @return list<int>
@@ -67,32 +67,24 @@ class Review extends Component
     {
         $this->year = (string) $year;
         $this->month = '';
+        $this->movieLimit = self::MOVIES_PER_PAGE;
         unset($this->selectedYear, $this->selectedMonth, $this->stats);
     }
 
     public function chooseMonth(int $month): void
     {
         $this->month = $month >= 1 && $month <= 12 && $month !== $this->selectedMonth ? (string) $month : '';
+        $this->movieLimit = self::MOVIES_PER_PAGE;
         unset($this->selectedMonth, $this->stats);
     }
 
-    /**
-     * Filmreihen sofort laden statt erst in der Nacht (z. B. nach dem Trakt-Import).
-     */
-    public function loadCollections(): void
+    public function showMoreMovies(): void
     {
-        RefreshCollections::queueStale();
-        $this->collectionsRequested = true;
+        $this->movieLimit += self::MOVIES_PER_PAGE;
     }
 
-    public function render(CollectionGaps $collectionGaps): View
+    public function render(): View
     {
-        $pendingCollections = $collectionGaps->pendingCollections();
-
-        return view('livewire.review', [
-            'gaps' => $collectionGaps->all(),
-            'pendingCollections' => $pendingCollections,
-            'isLoadingCollections' => $this->collectionsRequested && $pendingCollections > 0,
-        ]);
+        return view('livewire.review');
     }
 }

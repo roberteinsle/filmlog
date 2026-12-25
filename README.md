@@ -48,7 +48,7 @@ Every film carries one of three states, shown as a coloured banner or dot everyw
 | [Film pages](https://github.com/roberteinsle/filmlog/wiki/Features#film-page) | Trailer, cast, collection with your status, streaming offers in Germany, your subscriptions and Plex |
 | [Lists](https://github.com/roberteinsle/filmlog/wiki/Features#lists-listen) | Watchlist and own lists with drag and drop ranking and combinable filters |
 | [Diary](https://github.com/roberteinsle/filmlog/wiki/Features#diary-tagebuch) | Every viewing by month, repeat viewings marked and filterable, edit inline |
-| [Review](https://github.com/roberteinsle/filmlog/wiki/Features#review-r%C3%BCckblick) | Year or month: hours, top genres, favourite directors, disagreements with TMDB, unfinished series |
+| [Review](https://github.com/roberteinsle/filmlog/wiki/Features#review-r%C3%BCckblick) | Year in review with charts, plus every film, hours, top genres, favourite directors, disagreements with TMDB, unfinished series |
 | [Cinema charts](https://github.com/roberteinsle/filmlog/wiki/Cinema-Charts) | German yearly box office charts since 1970, matched to TMDB |
 | [Plex](https://github.com/roberteinsle/filmlog/wiki/Plex) | Finished films land in the diary automatically; nightly library sync; selectable Plex Home profiles |
 | [Trakt import](https://github.com/roberteinsle/filmlog/wiki/Trakt-Import) | History, ratings, watchlist and lists from a Trakt export, repeatable without duplicates |

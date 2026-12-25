@@ -61,3 +61,61 @@ test('against the grain uses the latest own rating and only well-known movies', 
         ['tmdb_id' => $this->collateral->tmdb_id, 'title' => 'Collateral', 'year' => 2004, 'rating' => 6, 'tmdb_rating' => 7.5, 'difference' => -1.5],
     ]);
 });
+
+test('viewings are counted per weekday in the local time zone', function () {
+    Viewing::factory()->for($this->alien)->create(['watched_at' => '2026-10-25 23:30:00+00:00']);
+
+    expect((new ReviewStats(2026))->viewingsPerWeekday())->toBe([1 => 1, 2 => 1, 3 => 1, 4 => 2, 5 => 0, 6 => 1, 7 => 0]);
+});
+
+test('the rating distribution covers every rating from 1 to 10', function () {
+    expect((new ReviewStats(2026))->ratingDistribution())->toBe([1 => 0, 2 => 0, 3 => 0, 4 => 0, 5 => 0, 6 => 1, 7 => 0, 8 => 0, 9 => 1, 10 => 2]);
+});
+
+test('activity counts days once and finds the longest streak within the period', function () {
+    Viewing::factory()->for($this->alien)->create(['watched_at' => '2026-10-21 22:30', 'rating' => null]);
+    Viewing::factory()->for($this->alien)->create(['watched_at' => '2026-01-01 20:00', 'rating' => null]);
+
+    $activity = (new ReviewStats(2026))->activity();
+
+    expect($activity['active_days'])->toBe(6)
+        ->and($activity['streak_days'])->toBe(2)
+        ->and($activity['streak_start']->toDateString())->toBe('2026-10-20')
+        ->and($activity['streak_end']->toDateString())->toBe('2026-10-21');
+});
+
+test('a period without viewings has no activity and no first viewing', function () {
+    expect((new ReviewStats(2020))->activity())->toBe(['active_days' => 0, 'streak_days' => 0, 'streak_start' => null, 'streak_end' => null])
+        ->and((new ReviewStats(2020))->firstViewing())->toBeNull();
+});
+
+test('the first viewing of the year is found', function () {
+    $first = (new ReviewStats(2026))->firstViewing();
+
+    expect($first['title'])->toBe('Heat')
+        ->and($first['watched_at']->format('Y-m-d H:i'))->toBe('2026-03-05 20:00');
+});
+
+test('discoveries separate first viewings from rewatches across the whole diary', function () {
+    $this->niche->update(['year' => 2026]);
+
+    expect((new ReviewStats(2026))->discoveries())->toBe(['first_viewings' => 3, 'rewatches' => 2, 'new_releases' => 1, 'oldest_year' => 1979]);
+});
+
+test('movies are listed once, last seen first, with the latest rating of the period', function () {
+    $format = fn (array $movie): array => [$movie['title'], $movie['viewings'], $movie['rating'], $movie['last_watched_at']->format('Y-m-d H:i')];
+
+    expect((new ReviewStats(2026))->movies()->map($format)->all())->toBe([
+        ['Nische', 1, 10, '2026-10-21 20:00'],
+        ['Alien', 1, null, '2026-10-20 20:00'],
+        ['Collateral', 1, 6, '2026-10-10 20:00'],
+        ['Heat', 2, 10, '2026-10-01 20:00'],
+    ])->and((new ReviewStats(2026, 3))->movies()->map($format)->all())->toBe([['Heat', 1, 9, '2026-03-05 20:00']]);
+});
+
+test('unrated movies leave out films that were rated at another time', function () {
+    $unrated = Movie::factory()->create(['title' => 'Ohne Note']);
+    Viewing::factory()->for($unrated)->create(['watched_at' => '2026-05-01 20:00', 'rating' => null]);
+
+    expect((new ReviewStats(2026))->unratedMovies()->pluck('title')->all())->toBe(['Ohne Note']);
+});

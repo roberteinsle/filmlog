@@ -18,7 +18,7 @@ The film page links the best YouTube trailer: German before English, trailer bef
 
 ### Collections
 
-If a film belongs to a TMDB collection, the film page shows all parts. Collections are also loaded nightly at 03:45 for every seen film and power the **Lücken** section of the review. Parts without a release date or with a future date never count as missing.
+If a film belongs to a TMDB collection, the film page shows all parts. Collections are also loaded nightly at 03:45 for every seen film and power the **Lücken** page, linked from the review. Parts without a release date or with a future date never count as missing.
 
 ## Streaming subscriptions
 

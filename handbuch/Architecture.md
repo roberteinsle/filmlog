@@ -19,7 +19,7 @@ The UI is German and mobile first.
 
 | Path | Content |
 |---|---|
-| `app/Livewire/` | One component per screen: `Tonight`, `Search`, `MovieShow`, `Lists`, `ListShow`, `CinemaCharts`, `Diary`, `Review`, `Settings`, `TraktImportPage`, `SecuritySettings`, `AddToList`, `Auth/*` |
+| `app/Livewire/` | One component per screen: `Tonight`, `Search`, `MovieShow`, `Lists`, `ListShow`, `CinemaCharts`, `Diary`, `Review`, `Gaps`, `Settings`, `TraktImportPage`, `SecuritySettings`, `AddToList`, `Auth/*` |
 | `app/Livewire/Forms/ViewingForm.php` | Shared viewing dialog for film page, diary and "Heute Abend" |
 | `app/Actions/` | Domain operations: `SyncMovie`, `EnsureMovie`, `LogViewing`, `ImportTraktExport`, `SuggestForTonight` |
 | `app/Jobs/` | `RefreshMovie`, `RefreshCollection`, `ImportTraktZip`, `LogPlexScrobble`, `SyncPlexLibrary`, `ImportCinemaChart` |
@@ -64,7 +64,7 @@ Derived values have no columns: a film's state (never seen, watchlist, seen with
 | Job | Trigger |
 |---|---|
 | `RefreshMovie` | Nightly for listed and stale films, after a Plex sync for new films, when filtering by subscription |
-| `RefreshCollection` | Nightly for collections of seen films, on demand in the review |
+| `RefreshCollection` | Nightly for collections of seen films, on demand on the gaps page |
 | `ImportTraktZip` | Upload; runs in 50 second stages and re-queues itself |
 | `LogPlexScrobble` | Plex webhook |
 | `SyncPlexLibrary` | Nightly, on demand in settings and on the film page |

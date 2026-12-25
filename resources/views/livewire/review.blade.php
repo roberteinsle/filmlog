@@ -4,8 +4,8 @@
     $formatRating = fn (?float $rating): string => $rating !== null ? number_format($rating, 1, ',', '') : '–';
 @endphp
 
-<div @if ($isLoadingCollections) wire:poll.5s @endif>
-    <x-page-header title="Rückblick">Monats- und Jahresstatistik, „Gegen den Strom“ und „Lücken“.</x-page-header>
+<div>
+    <x-page-header title="Rückblick">Dein Filmjahr, die Statistik und alle Filme eines Jahres oder Monats.</x-page-header>
 
     @if ($stats === null)
         <x-placeholder>
@@ -16,6 +16,7 @@
     @else
         @php
             $summary = $stats->summary();
+            $movies = $stats->movies();
             $perMonth = $stats->viewingsPerMonth();
             $directors = $stats->favoriteDirectors();
             $genres = $stats->topGenres();
@@ -46,8 +47,12 @@
             </div>
         </nav>
 
-        <section class="mt-6">
-            <h2 class="mb-3 text-lg font-semibold tracking-tight">{{ $periodLabel }}</h2>
+        @if ($this->selectedMonth === null)
+            <x-year-in-review wire:key="year-in-review-{{ $stats->year }}" :stats="$stats" :summary="$summary" :per-month="$perMonth" :movies="$movies" :since="min($this->years)" class="mt-6" />
+        @endif
+
+        <section id="statistik" class="mt-10 scroll-mt-20">
+            <h2 class="mb-3 text-lg font-semibold tracking-tight">Statistik {{ $periodLabel }}</h2>
             <dl class="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 @foreach ([
                     'Sichtungen' => $summary['viewings'],
@@ -132,45 +137,34 @@
         @endif
 
         <section class="mt-10">
-            <h2 class="mb-1 text-lg font-semibold tracking-tight">Lücken</h2>
-            <p class="mb-3 text-sm text-stone-400">Filmreihen, von denen du schon Teile gesehen hast, aber noch nicht alle erschienenen.</p>
-
-            @if ($pendingCollections > 0)
-                <div class="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-stone-800 px-3 py-2 text-sm text-stone-400">
-                    @if ($isLoadingCollections)
-                        <span>Filmreihen werden geladen … noch {{ $pendingCollections }}.</span>
-                    @else
-                        <span>{{ $pendingCollections }} {{ $pendingCollections === 1 ? 'Filmreihe ist' : 'Filmreihen sind' }} noch nicht geladen (passiert sonst nachts).</span>
-                        <button type="button" wire:click="loadCollections" class="text-amber-300 hover:text-amber-200">Jetzt laden</button>
-                    @endif
-                </div>
-            @endif
-
-            @if ($gaps->isEmpty())
-                <p class="text-sm text-stone-500">Keine Lücken gefunden.</p>
+            <h2 class="mb-1 text-lg font-semibold tracking-tight">Gesehene Filme {{ $periodLabel }}</h2>
+            <p class="mb-3 text-sm text-stone-400">{{ $movies->count() }} {{ $movies->count() === 1 ? 'Film' : 'Filme' }}, zuletzt gesehene zuerst.</p>
+            @if ($movies->isEmpty())
+                <p class="text-sm text-stone-500">In diesem Zeitraum hast du keinen Film gesehen.</p>
             @else
-                <ul class="space-y-5">
-                    @foreach ($gaps as $gap)
-                        <li wire:key="gap-{{ $gap['collection']->id }}">
-                            <p class="flex items-baseline justify-between gap-3">
-                                <span class="font-medium">{{ $gap['collection']->name }}</span>
-                                <span class="shrink-0 text-sm text-stone-500">{{ $gap['seen'] }} von {{ $gap['released'] }} gesehen</span>
-                            </p>
-                            <ul class="mt-2 flex gap-3 overflow-x-auto pb-1">
-                                @foreach ($gap['missing'] as $part)
-                                    <li wire:key="part-{{ $part['id'] }}" class="w-20 shrink-0">
-                                        <a href="{{ route('movie', $part['id']) }}" wire:navigate class="group block">
-                                            <x-poster :path="$part['poster_path']" :alt="$part['title']" size="w154" class="w-20" />
-                                            <span class="mt-1 line-clamp-2 text-xs text-stone-400 group-hover:text-amber-300">{{ $part['title'] }}</span>
-                                            <span class="text-xs text-stone-600">{{ substr((string) $part['release_date'], 0, 4) }}</span>
-                                        </a>
-                                    </li>
-                                @endforeach
-                            </ul>
+                <ul class="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-5 md:grid-cols-6">
+                    @foreach ($movies->take($movieLimit) as $movie)
+                        <li wire:key="movie-{{ $movie['tmdb_id'] }}" class="min-w-0">
+                            <a href="{{ route('movie', $movie['tmdb_id']) }}" wire:navigate class="group block">
+                                <x-poster :path="$movie['poster_path']" :alt="$movie['title']" class="w-full" />
+                                <span class="mt-1.5 line-clamp-2 text-sm group-hover:text-amber-300">{{ $movie['title'] }}</span>
+                                <span class="mt-0.5 block text-xs text-stone-400">{{ $movie['last_watched_at']->translatedFormat('j. M') }}@if ($movie['rating']) · {{ $movie['rating'] }}/10 @endif @if ($movie['viewings'] > 1) · {{ $movie['viewings'] }}× @endif</span>
+                            </a>
                         </li>
                     @endforeach
                 </ul>
+                @if ($movies->count() > $movieLimit)
+                    <button type="button" wire:click="showMoreMovies" wire:loading.attr="disabled"
+                            class="mt-5 min-h-11 w-full rounded-lg border border-stone-700 px-4 text-sm text-stone-300 transition hover:border-stone-500 disabled:opacity-60">
+                        <span wire:loading.remove wire:target="showMoreMovies">Mehr anzeigen ({{ $movies->count() - $movieLimit }})</span>
+                        <span wire:loading wire:target="showMoreMovies">Wird geladen …</span>
+                    </button>
+                @endif
             @endif
         </section>
+
+        <p class="mt-10 border-t border-stone-800 pt-3 text-sm">
+            <a href="{{ route('gaps') }}" wire:navigate class="inline-flex min-h-11 items-center text-amber-300 underline-offset-4 hover:underline">Lücken in Filmreihen: Welche Teile fehlen dir noch?</a>
+        </p>
     @endif
 </div>

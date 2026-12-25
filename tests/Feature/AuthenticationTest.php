@@ -30,7 +30,7 @@ function requestLoginToken(): string
 
 test('guests are redirected to the login page', function (string $routeName) {
     $this->get(route($routeName))->assertRedirect(route('login'));
-})->with(['tonight', 'search', 'lists', 'diary', 'review']);
+})->with(['tonight', 'search', 'lists', 'diary', 'review', 'gaps']);
 
 test('the login page renders without password field', function () {
     $this->get(route('login'))

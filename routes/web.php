@@ -7,6 +7,7 @@ use App\Livewire\Auth\Login;
 use App\Livewire\Auth\TwoFactorChallenge;
 use App\Livewire\CinemaCharts;
 use App\Livewire\Diary;
+use App\Livewire\Gaps;
 use App\Livewire\Lists;
 use App\Livewire\ListShow;
 use App\Livewire\MovieShow;
@@ -39,6 +40,7 @@ Route::middleware(['auth', 'login.fresh'])->group(function () {
     Route::livewire('/kinocharts', CinemaCharts::class)->name('charts');
     Route::livewire('/tagebuch', Diary::class)->name('diary');
     Route::livewire('/rueckblick', Review::class)->name('review');
+    Route::livewire('/luecken', Gaps::class)->name('gaps');
     Route::livewire('/einstellungen', Settings::class)->name('settings');
     Route::livewire('/einstellungen/trakt-import', TraktImportPage::class)->name('import');
 

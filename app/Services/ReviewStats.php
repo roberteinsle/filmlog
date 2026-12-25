@@ -143,6 +143,156 @@ class ReviewStats
             ->values();
     }
 
+    /**
+     * Sichtungen je Wochentag (1 = Montag bis 7 = Sonntag, auch leere Tage).
+     *
+     * @return array<int, int>
+     */
+    public function viewingsPerWeekday(): array
+    {
+        $counts = $this->viewings()
+            ->selectRaw('extract(isodow from viewings.watched_at at time zone ?)::int as weekday, count(*) as viewings', [config('app.timezone')])
+            ->groupBy('weekday')
+            ->pluck('viewings', 'weekday');
+
+        return collect(range(1, 7))->mapWithKeys(fn (int $weekday): array => [$weekday => (int) ($counts[$weekday] ?? 0)])->all();
+    }
+
+    /**
+     * Vergebene Bewertungen je Note (1–10, auch nicht vergebene).
+     *
+     * @return array<int, int>
+     */
+    public function ratingDistribution(): array
+    {
+        $counts = $this->viewings()
+            ->whereNotNull('viewings.rating')
+            ->selectRaw('viewings.rating, count(*) as viewings')
+            ->groupBy('viewings.rating')
+            ->pluck('viewings', 'rating');
+
+        return collect(range(1, 10))->mapWithKeys(fn (int $rating): array => [$rating => (int) ($counts[$rating] ?? 0)])->all();
+    }
+
+    /**
+     * Tage mit mindestens einer Sichtung und die längste Folge aufeinanderfolgender Tage (bei Gleichstand die früheste).
+     *
+     * @return array{active_days: int, streak_days: int, streak_start: ?CarbonImmutable, streak_end: ?CarbonImmutable}
+     */
+    public function activity(): array
+    {
+        $days = $this->viewings()
+            ->selectRaw('distinct (viewings.watched_at at time zone ?)::date as day', [config('app.timezone')])
+            ->orderBy('day')
+            ->pluck('day')
+            ->map(fn (string $day): CarbonImmutable => CarbonImmutable::parse($day, config('app.timezone')));
+
+        $longest = $days
+            ->chunkWhile(fn (CarbonImmutable $day, int $key, Collection $chunk): bool => $chunk->last()->addDay()->isSameDay($day))
+            ->sortByDesc(fn (Collection $streak): int => $streak->count())
+            ->first();
+
+        return [
+            'active_days' => $days->count(),
+            'streak_days' => $longest?->count() ?? 0,
+            'streak_start' => $longest?->first(),
+            'streak_end' => $longest?->last(),
+        ];
+    }
+
+    /**
+     * Die erste Sichtung im Zeitraum.
+     *
+     * @return array{tmdb_id: int, title: string, watched_at: CarbonImmutable}|null
+     */
+    public function firstViewing(): ?array
+    {
+        $row = $this->viewings()
+            ->select(['viewings.tmdb_id', 'movies.title', 'viewings.watched_at'])
+            ->orderBy('viewings.watched_at')
+            ->orderBy('viewings.id')
+            ->first();
+
+        return $row === null ? null : [
+            'tmdb_id' => (int) $row->tmdb_id,
+            'title' => (string) $row->title,
+            'watched_at' => CarbonImmutable::parse($row->watched_at)->setTimezone(config('app.timezone')),
+        ];
+    }
+
+    /**
+     * Neu oder bekannt: Erstsichtungen (über das ganze Tagebuch gesehen), Wiedersehen, Filme mit
+     * Erscheinungsjahr im gewählten Jahr und das Erscheinungsjahr des ältesten Films.
+     *
+     * @return array{first_viewings: int, rewatches: int, new_releases: int, oldest_year: ?int}
+     */
+    public function discoveries(): array
+    {
+        $row = $this->viewings()
+            ->selectRaw(<<<'SQL'
+                count(*) as viewings,
+                count(distinct viewings.tmdb_id) filter (where not exists (
+                    select 1 from viewings as earlier where earlier.tmdb_id = viewings.tmdb_id and earlier.watched_at < ?
+                )) as first_viewings,
+                count(distinct viewings.tmdb_id) filter (where movies.year = ?) as new_releases,
+                min(movies.year) as oldest_year
+                SQL, [self::instant($this->start), $this->year])
+            ->first();
+
+        return [
+            'first_viewings' => (int) $row->first_viewings,
+            'rewatches' => (int) $row->viewings - (int) $row->first_viewings,
+            'new_releases' => (int) $row->new_releases,
+            'oldest_year' => $row->oldest_year !== null ? (int) $row->oldest_year : null,
+        ];
+    }
+
+    /**
+     * Alle im Zeitraum gesehenen Filme, zuletzt gesehene zuerst; mit der jüngsten Bewertung im Zeitraum.
+     *
+     * @return Collection<int, array{tmdb_id: int, title: string, year: ?int, poster_path: ?string, viewings: int, rating: ?int, last_watched_at: CarbonImmutable}>
+     */
+    public function movies(): Collection
+    {
+        return $this->viewings()
+            ->selectRaw('movies.tmdb_id, movies.title, movies.year, movies.poster_path, count(*) as viewings, max(viewings.watched_at) as last_watched_at, (array_agg(viewings.rating order by viewings.watched_at desc) filter (where viewings.rating is not null))[1] as rating')
+            ->groupBy('movies.tmdb_id')
+            ->orderByDesc('last_watched_at')
+            ->orderBy('movies.tmdb_id')
+            ->get()
+            ->map(fn (object $row): array => [
+                'tmdb_id' => (int) $row->tmdb_id,
+                'title' => (string) $row->title,
+                'year' => $row->year !== null ? (int) $row->year : null,
+                'poster_path' => $row->poster_path,
+                'viewings' => (int) $row->viewings,
+                'rating' => $row->rating !== null ? (int) $row->rating : null,
+                'last_watched_at' => CarbonImmutable::parse($row->last_watched_at)->setTimezone(config('app.timezone')),
+            ]);
+    }
+
+    /**
+     * Im Zeitraum gesehene Filme, die noch nie bewertet wurden, zuletzt gesehene zuerst.
+     *
+     * @return Collection<int, array{tmdb_id: int, title: string, poster_path: ?string}>
+     */
+    public function unratedMovies(): Collection
+    {
+        return $this->viewings()
+            ->whereNotExists(fn (Builder $query) => $query->selectRaw('1')->from('viewings as rated')
+                ->whereColumn('rated.tmdb_id', 'viewings.tmdb_id')
+                ->whereNotNull('rated.rating'))
+            ->select(['movies.tmdb_id', 'movies.title', 'movies.poster_path'])
+            ->groupBy('movies.tmdb_id')
+            ->orderByRaw('max(viewings.watched_at) desc')
+            ->get()
+            ->map(fn (object $row): array => [
+                'tmdb_id' => (int) $row->tmdb_id,
+                'title' => (string) $row->title,
+                'poster_path' => $row->poster_path,
+            ]);
+    }
+
     private function viewings(): Builder
     {
         return DB::table('viewings')

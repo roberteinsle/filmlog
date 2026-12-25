@@ -1,11 +1,8 @@
 <?php
 
-use App\Jobs\RefreshCollection;
 use App\Livewire\Review;
 use App\Models\Movie;
-use App\Models\MovieCollection;
 use App\Models\Viewing;
-use Illuminate\Support\Facades\Queue;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -24,7 +21,7 @@ test('the current year is shown by default with all sections', function () {
 
     $this->get(route('review'))
         ->assertOk()
-        ->assertSeeInOrder(['2026', '2025', 'Okt', '2026', 'Sichtungen', '1', 'Stunden', '2,8', 'Top-Genres', 'Krimi', 'Lieblingsregie', 'Michael Mann', 'Gegen den Strom', 'Heat', '+2,1', 'Lücken']);
+        ->assertSeeInOrder(['2026', '2025', 'Okt', '2026', 'Sichtungen', '1', 'Stunden', '2,8', 'Top-Genres', 'Krimi', 'Lieblingsregie', 'Michael Mann', 'Gegen den Strom', 'Heat', '+2,1', 'Gesehene Filme', 'Heat', '1. Okt', '10/10', 'Lücken in Filmreihen']);
 });
 
 test('a year and month can be chosen and are kept in the URL', function () {
@@ -52,27 +49,82 @@ test('an unknown year in the URL falls back to the current one', function () {
         ->selectedMonth->toBeNull();
 });
 
-test('gaps are listed with the missing parts', function () {
-    MovieCollection::factory()->create(['id' => 2344, 'name' => 'Matrix – Filmreihe', 'parts' => [
-        ['id' => 603, 'title' => 'Matrix', 'release_date' => '1999-03-30', 'poster_path' => null],
-        ['id' => 604, 'title' => 'Matrix Reloaded', 'release_date' => '2003-05-15', 'poster_path' => null],
-    ]]);
-    Viewing::factory()->for(Movie::factory()->create(['tmdb_id' => 603, 'collection_id' => 2344]))->create(['watched_at' => '2026-01-01 20:00']);
+test('the year in review tells the year in scenes above the statistics', function () {
+    $heat = Movie::factory()->create(['title' => 'Heat', 'year' => 1995, 'runtime' => 170]);
+    $alien = Movie::factory()->create(['title' => 'Alien', 'year' => 1979, 'runtime' => 117]);
+    Viewing::factory()->for($heat)->create(['watched_at' => '2024-05-01 20:00', 'rating' => 9]);
+    Viewing::factory()->for($heat)->create(['watched_at' => '2026-01-02 20:00', 'rating' => 9]);
+    Viewing::factory()->for($heat)->create(['watched_at' => '2026-01-03 20:00', 'rating' => 8]);
+    Viewing::factory()->for($alien)->create(['watched_at' => '2026-03-06 20:00', 'rating' => null]);
 
     $this->get(route('review'))
-        ->assertSeeInOrder(['Lücken', 'Matrix – Filmreihe', '1 von 2 gesehen', 'Matrix Reloaded', '2003'])
-        ->assertSee(route('movie', 604));
+        ->assertOk()
+        ->assertSeeInOrder([
+            'Tagebuch seit 2024', 'Dein 2026',
+            'Januar war dein stärkster Monat.',
+            'Szene 02', 'Freitag war dein Tag.', '2 Tage in Folge', '2. Januar',
+            'Vor allem ein Jahr des Wiedersehens.',
+            'Die Filme, zu denen du zurückgekehrt bist.', 'Heat', '2 Sichtungen', 'Noch nicht bewertet', 'Alien',
+            'Szene 05', 'Deine Bewertungen lagen im Schnitt bei 8,5.',
+            'Statistik 2026', 'Top-Genres', 'Gesehene Filme',
+        ]);
 });
 
-test('collections that are not loaded yet can be loaded right away', function () {
-    Queue::fake();
-    Viewing::factory()->for(Movie::factory()->create(['collection_id' => 2344]))->create(['watched_at' => '2026-01-01 20:00']);
+test('ties are named instead of picking a winner', function () {
+    $movie = Movie::factory()->create();
+    Viewing::factory()->for($movie)->create(['watched_at' => '2026-01-02 20:00']);
+    Viewing::factory()->for($movie)->create(['watched_at' => '2026-05-04 20:00']);
+
+    $this->get(route('review'))
+        ->assertSee('Januar und Mai waren deine stärksten Monate.')
+        ->assertSee('Montag und Freitag waren deine Tage.')
+        ->assertSee('Halb neu, halb vertraut.');
+});
+
+test('a year without ratings or rewatches skips the rating scene', function () {
+    Viewing::factory()->for(Movie::factory()->create())->create(['watched_at' => '2026-01-02 20:00', 'rating' => null]);
+
+    $this->get(route('review'))
+        ->assertOk()
+        ->assertSee('Die Filme, die dein Jahr geprägt haben.')
+        ->assertDontSee('Deine Bewertungen lagen im Schnitt');
+});
+
+test('a chosen month shows only the statistics', function () {
+    Viewing::factory()->for(Movie::factory()->create())->create(['watched_at' => '2026-01-02 20:00']);
 
     Livewire::test(Review::class)
-        ->assertSee('1 Filmreihe ist noch nicht geladen')
-        ->call('loadCollections')
-        ->assertSee('Filmreihen werden geladen')
-        ->assertSeeHtml('wire:poll.5s');
+        ->assertSee('Dein 2026')
+        ->call('chooseMonth', 1)
+        ->assertDontSee('Dein 2026')
+        ->assertSee('Statistik Januar 2026');
+});
 
-    Queue::assertPushed(RefreshCollection::class, fn (RefreshCollection $job): bool => $job->collectionId === 2344);
+test('the film list follows the chosen year and month', function () {
+    foreach (['Mai-Film' => '2026-05-10 20:00', 'Juni-Film' => '2026-06-10 20:00', 'Vorjahresfilm' => '2025-06-10 20:00'] as $title => $watchedAt) {
+        Viewing::factory()->for(Movie::factory()->create(['title' => $title]))->create(['watched_at' => $watchedAt]);
+    }
+
+    Livewire::test(Review::class)
+        ->assertSeeInOrder(['Gesehene Filme 2026', '2 Filme'])
+        ->assertSee(['Juni-Film', 'Mai-Film'])
+        ->assertDontSee('Vorjahresfilm')
+        ->call('chooseMonth', 5)
+        ->assertSeeInOrder(['Gesehene Filme Mai 2026', '1 Film'])
+        ->assertSee('Mai-Film')
+        ->assertDontSee('Juni-Film');
+});
+
+test('a long film list is shown in steps', function () {
+    $movies = Movie::factory()->count(26)->create();
+    $movies->each(fn (Movie $movie, int $index) => Viewing::factory()->for($movie)->create(['watched_at' => now()->subDays($index), 'rating' => 5]));
+
+    Livewire::test(Review::class)
+        ->assertSee('Mehr anzeigen (2)')
+        ->assertDontSeeHtml('wire:key="movie-'.$movies->last()->tmdb_id.'"')
+        ->call('showMoreMovies')
+        ->assertDontSee('Mehr anzeigen')
+        ->assertSeeHtml('wire:key="movie-'.$movies->last()->tmdb_id.'"')
+        ->call('chooseMonth', 10)
+        ->assertSet('movieLimit', 24);
 });

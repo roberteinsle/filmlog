@@ -31,7 +31,7 @@ docker compose exec app php artisan test --compact --filter=Tonight
 
 ### Building the wiki
 
-The GitHub wiki is generated, never edited by hand:
+The GitHub wiki is generated, never edited by hand. The workflow `.github/workflows/wiki.yml` rebuilds and pushes it after every push to `main` that changes the handbook, so there is nothing to do manually. To check the result locally, or to push it yourself if needed:
 
 ```sh
 python3 scripts/build-wiki.py           # writes the wiki pages to build/wiki

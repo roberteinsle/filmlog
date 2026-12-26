@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Filmlog" viewBox="0 0 512 512">
+<defs>
+<radialGradient id="g" cx=".5" cy="0" r="1">
+<stop offset="0" stop-color="#2c2622"/>
+<stop offset="1" stop-color="#0c0a09"/>
+</radialGradient>
+</defs>
+<rect width="512" height="512" rx="114" fill="url(#g)"/>
+<path fill="#fafaf9" d="M97.8 411V101H153.7V411ZM124.5 286.6V242.2H298.8V286.6ZM124.5 145.3V101H309.2V145.3Z"/>
+<path fill="#fbbf24" d="M360 411V101H414.2V411Z"/>
+</svg>

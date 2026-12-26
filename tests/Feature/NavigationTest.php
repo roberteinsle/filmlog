@@ -38,6 +38,18 @@ test('the login page shows no build info', function () {
     $this->get(route('login'))->assertDontSee('3923658');
 });
 
+test('the page head links the browser and home screen icons', function () {
+    config(['app.name' => 'Filmlog']);
+
+    $this->get(route('login'))
+        ->assertSee('<meta name="apple-mobile-web-app-title" content="Filmlog">', false)
+        ->assertSee('<link rel="icon" href="/favicon.svg" sizes="any" type="image/svg+xml">', false)
+        ->assertSee('<link rel="apple-touch-icon" href="/apple-touch-icon.png">', false);
+
+    expect(getimagesize(public_path('apple-touch-icon.png')))->toMatchArray([0 => 180, 1 => 180, 'mime' => 'image/png'])
+        ->and(filesize(public_path('favicon.ico')))->toBeGreaterThan(0);
+});
+
 test('the health check responds without login', function () {
     $this->get('/up')->assertOk();
 });

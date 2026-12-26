@@ -1,6 +1,6 @@
 name: Website
 
-# Veröffentlicht site/ auf GitHub Pages (Custom Domain filmlog.einsle.app).
+# Veröffentlicht site/ auf GitHub Pages (Custom Domain filmlog.einsle.com).
 # Voraussetzung: Settings → Pages → Source „GitHub Actions“.
 
 on:
@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 env:
-  SITE_URL: https://filmlog.einsle.app
+  SITE_URL: https://filmlog.einsle.com
   # IndexNow-Schlüssel: öffentlich, liegt als site/<Schlüssel>.txt auf der Website.
   INDEXNOW_KEY: f5f82a3a54c05be77e4a0845b7468abd
   # Öffentliche Adressen, die nach jedem Deploy an IndexNow gemeldet werden.

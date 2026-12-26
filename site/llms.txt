@@ -20,7 +20,7 @@
 
 ## Docs
 
-- [Website](https://filmlog.einsle.app/): overview of all features
+- [Website](https://filmlog.einsle.com/): overview of all features
 - [Source code](https://github.com/roberteinsle/filmlog): README with quick start
 - [Features](https://github.com/roberteinsle/filmlog/wiki/Features): every screen explained
 - [Installation](https://github.com/roberteinsle/filmlog/wiki/Installation): local development

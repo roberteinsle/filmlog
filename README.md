@@ -4,7 +4,7 @@
 # Filmlog
 ### Your film diary, on your own server
 
-[![Website](https://img.shields.io/badge/Website-filmlog.einsle.app-fbbf24)](https://filmlog.einsle.app)
+[![Website](https://img.shields.io/badge/Website-filmlog.einsle.com-fbbf24)](https://filmlog.einsle.com)
 [![Wiki](https://img.shields.io/badge/Docs-Wiki-44403c)](https://github.com/roberteinsle/filmlog/wiki)
 [![Release](https://img.shields.io/github/v/release/roberteinsle/filmlog?label=Version)](https://github.com/roberteinsle/filmlog/releases)
 [![Tests](https://img.shields.io/github/actions/workflow/status/roberteinsle/filmlog/build.yml?branch=main&label=Tests)](https://github.com/roberteinsle/filmlog/actions/workflows/build.yml)
@@ -83,7 +83,7 @@ The login link for local use is written to `storage/logs/laravel.log`. Architect
 
 ## Links
 
-- **Website:** [filmlog.einsle.app](https://filmlog.einsle.app)
+- **Website:** [filmlog.einsle.com](https://filmlog.einsle.com)
 - **Wiki:** [Documentation and setup guide](https://github.com/roberteinsle/filmlog/wiki)
 - **Versions:** [Releases](https://github.com/roberteinsle/filmlog/releases)
 

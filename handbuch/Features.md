@@ -2,6 +2,8 @@
 
 Filmlog has six main areas, reachable from the navigation (bottom bar on phones, top bar on larger screens): **Heute Abend**, **Suche**, **Listen**, **Kinocharts**, **Tagebuch** and **Rückblick**. Settings live behind the gear icon.
 
+On an iPhone or iPad, open Filmlog in Safari and choose **Share > Add to Home Screen** to get it as an app icon. iOS keeps the icon from the moment it was added, so after an icon change remove the old one and add it again.
+
 ## Status at a glance
 
 Every film carries one of three states. They appear as a coloured banner on the film page and as a coloured dot in search results, lists, the diary and the charts.

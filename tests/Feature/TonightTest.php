@@ -34,6 +34,30 @@ test('the start page offers the three questions and suggestions', function () {
         ->assertSeeInOrder(['Mit wem?', 'Allein', 'Familie', 'Wie viel Zeit?', 'unter 100 Min.', 'Worauf hast du Lust?', 'Spannung', 'Vorschläge', 'Heat', 'Läuft gerade']);
 });
 
+test('the choices are summed up in one line, leaving out egal', function () {
+    StreamingSubscription::factory()->create(['provider_id' => 8, 'name' => 'Netflix']);
+    StreamingSubscription::factory()->create(['provider_id' => 337, 'name' => 'Disney Plus']);
+    $sam = Companion::factory()->create(['name' => 'Sam']);
+    $family = Companion::factory()->create(['name' => 'Familie']);
+
+    Livewire::test(Tonight::class)
+        ->assertSee('Watchlist · Allein')
+        ->call('toggleCompanion', $sam->id)
+        ->call('toggleCompanion', $family->id)
+        ->call('toggleProvider', 8)
+        ->call('toggleProvider', 337)
+        ->call('chooseTime', '130')
+        ->call('chooseMood', 'spannung')
+        ->assertSet('criteriaSummary', fn (array $summary): bool => count($summary) === 5
+            && $summary[0] === 'Watchlist'
+            && $summary[1] === 'Disney Plus oder Netflix'
+            && str_starts_with($summary[2], 'Mit ') && str_contains($summary[2], 'Sam') && str_contains($summary[2], 'Familie')
+            && $summary[3] === 'unter 130 Min.'
+            && $summary[4] === 'Spannung')
+        ->call('chooseSource', 'plex')
+        ->assertSee('Plex-Bibliothek · Mit ');
+});
+
 test('at most three suggestions are shown', function () {
     foreach (range(1, 5) as $rank) {
         tonightCandidate(['title' => "Film {$rank}"]);

@@ -42,7 +42,7 @@ The script copies every `handbuch/*.md`, turns links like `Plex.md` into wiki li
 
 ## Website
 
-The project website <https://filmlog.einsle.app> is the overview of all features. It lives in `site/` as plain HTML, CSS and a little JavaScript without a build step, and `.github/workflows/pages.yml` deploys it to GitHub Pages whenever `site/` changes on `main`.
+The project website <https://filmlog.einsle.com> is the overview of all features. It lives in `site/` as plain HTML, CSS and a little JavaScript without a build step, and `.github/workflows/pages.yml` deploys it to GitHub Pages whenever `site/` changes on `main`.
 
 | File | Purpose |
 |---|---|
@@ -53,7 +53,7 @@ The project website <https://filmlog.einsle.app> is the overview of all features
 | `llms.txt` | Plain summary with links for AI assistants |
 | `<key>.txt` | IndexNow key file (the key is public by design) |
 | `.well-known/security.txt` | How to report vulnerabilities (RFC 9116); renew `Expires` once a year |
-| `CNAME` | Custom domain `filmlog.einsle.app` |
+| `CNAME` | Custom domain `filmlog.einsle.com` |
 | `assets/logo.svg`, `assets/social-preview.png` | Logo and the 1280×640 social preview, also used in the README and as the repository's social preview |
 
 Rules for changes:

@@ -2,4 +2,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://filmlog.einsle.app/sitemap.xml
+Sitemap: https://filmlog.einsle.com/sitemap.xml

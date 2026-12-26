@@ -49,6 +49,7 @@ The project website <https://filmlog.einsle.com> is the overview of all features
 | `index.html` | The page: hero, status, features, integrations, install, open source and stack, privacy, handbook overview, FAQ |
 | `404.html` | Branded not found page |
 | `assets/` | Styles, script, favicon, social preview image (`og.png`) and the self hosted Instrument Sans font with its licence |
+| `assets/hero-cinema.webp`, `assets/hero-cinema-portrait.webp` | Hero image of the cinema, landscape for wide screens and portrait for phones and upright tablets. Self made 3D render with a fictional film, no third party rights |
 | `robots.txt`, `sitemap.xml` | Crawling rules and sitemap |
 | `llms.txt` | Plain summary with links for AI assistants |
 | `<key>.txt` | IndexNow key file (the key is public by design) |

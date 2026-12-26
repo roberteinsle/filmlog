@@ -3,85 +3,100 @@
     $selectedIds = $this->selectedCompanions->modelKeys();
 @endphp
 
-<div>
-    <x-page-header title="Heute Abend">Mit wem, wie viel Zeit, welche Stimmung – daraus werden drei Vorschläge.</x-page-header>
+<div x-data="{ filtersOpen: false }">
+    <x-page-header title="Heute Abend">Drei ungesehene Filme, passend zu deiner Auswahl.</x-page-header>
 
-    <div class="space-y-5">
-        <fieldset>
-            <legend class="mb-2 text-sm font-medium text-stone-400">Woher?</legend>
-            <div class="inline-flex rounded-full border border-stone-700 p-0.5" role="radiogroup">
-                @foreach (['watchlist' => 'Watchlist', 'plex' => 'Plex-Bibliothek'] as $sourceKey => $sourceLabel)
-                    <button type="button" role="radio" aria-checked="{{ $source === $sourceKey ? 'true' : 'false' }}" wire:click="chooseSource('{{ $sourceKey }}')"
-                            @class([
-                                'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm transition',
-                                'bg-amber-400 font-medium text-stone-950' => $source === $sourceKey,
-                                'text-stone-300 hover:text-stone-100' => $source !== $sourceKey,
-                            ])>
-                        @if ($sourceKey === 'plex')<x-plex-icon class="size-4" />@endif
-                        {{ $sourceLabel }}
-                    </button>
-                @endforeach
-            </div>
-        </fieldset>
+    <div class="rounded-xl border border-stone-800 bg-stone-900/40">
+        <button type="button" x-ref="filterToggle" x-on:click="filtersOpen = ! filtersOpen" x-bind:aria-expanded="filtersOpen" aria-expanded="false" aria-controls="tonight-filters"
+                class="flex min-h-12 w-full items-center gap-3 rounded-xl px-4 py-2.5 text-left transition hover:bg-stone-900">
+            <span class="min-w-0 flex-1 text-sm text-stone-200">
+                <span class="sr-only">Auswahl:</span>
+                {{ implode(' · ', $this->criteriaSummary) }}
+            </span>
+            <span class="flex shrink-0 items-center gap-1 text-sm font-medium text-amber-300">
+                <span x-text="filtersOpen ? 'Schließen' : 'Ändern'">Ändern</span>
+                <svg class="size-5 transition-transform" x-bind:class="filtersOpen && 'rotate-180'" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+            </span>
+        </button>
 
-        @if ($source === 'watchlist')
-            <fieldset>
-                <legend class="mb-2 text-sm font-medium text-stone-400">Bei welchem Abo?</legend>
-                @if ($this->subscriptions->isEmpty())
-                    <a href="{{ route('settings') }}" wire:navigate class="text-sm text-stone-500 underline-offset-2 hover:text-stone-300 hover:underline">Streaming-Abos in den Einstellungen wählen</a>
-                @else
-                    <div class="flex flex-wrap gap-2">
-                        <x-choice-chip wire:click="chooseAllProviders" :active="$this->selectedProviderIds === []">egal</x-choice-chip>
-                        @foreach ($this->subscriptions as $subscription)
-                            <x-choice-chip wire:key="provider-{{ $subscription->provider_id }}" wire:click="toggleProvider({{ $subscription->provider_id }})" :active="in_array($subscription->provider_id, $this->selectedProviderIds, true)" class="inline-flex items-center gap-1.5 pl-1.5!">
-                                <x-provider-logo :path="$subscription->logo_path" class="rounded-full" />
-                                {{ $subscription->name }}
-                            </x-choice-chip>
+        <div id="tonight-filters" x-show="filtersOpen" x-cloak x-collapse>
+            <div class="space-y-5 border-t border-stone-800 px-4 py-4">
+                <fieldset>
+                    <legend class="mb-2 text-sm font-medium text-stone-400">Woher?</legend>
+                    <div class="inline-flex rounded-full border border-stone-700 p-0.5" role="radiogroup">
+                        @foreach (['watchlist' => 'Watchlist', 'plex' => 'Plex-Bibliothek'] as $sourceKey => $sourceLabel)
+                            <button type="button" role="radio" aria-checked="{{ $source === $sourceKey ? 'true' : 'false' }}" wire:click="chooseSource('{{ $sourceKey }}')"
+                                    @class([
+                                        'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm transition',
+                                        'bg-amber-400 font-medium text-stone-950' => $source === $sourceKey,
+                                        'text-stone-300 hover:text-stone-100' => $source !== $sourceKey,
+                                    ])>
+                                @if ($sourceKey === 'plex')<x-plex-icon class="size-4" />@endif
+                                {{ $sourceLabel }}
+                            </button>
                         @endforeach
                     </div>
-                    @if ($this->moviesWithoutProviders > 0)
-                        <p class="mt-2 text-xs text-amber-300">Für {{ $this->moviesWithoutProviders }} Watchlist-{{ $this->moviesWithoutProviders === 1 ? 'Film' : 'Filme' }} werden die Streaming-Infos gerade geladen – gleich neu laden.</p>
-                    @endif
+                </fieldset>
+
+                @if ($source === 'watchlist')
+                    <fieldset>
+                        <legend class="mb-2 text-sm font-medium text-stone-400">Bei welchem Abo?</legend>
+                        @if ($this->subscriptions->isEmpty())
+                            <a href="{{ route('settings') }}" wire:navigate class="text-sm text-stone-500 underline-offset-2 hover:text-stone-300 hover:underline">Streaming-Abos in den Einstellungen wählen</a>
+                        @else
+                            <div class="flex flex-wrap gap-2">
+                                <x-choice-chip wire:click="chooseAllProviders" :active="$this->selectedProviderIds === []">egal</x-choice-chip>
+                                @foreach ($this->subscriptions as $subscription)
+                                    <x-choice-chip wire:key="provider-{{ $subscription->provider_id }}" wire:click="toggleProvider({{ $subscription->provider_id }})" :active="in_array($subscription->provider_id, $this->selectedProviderIds, true)" class="inline-flex items-center gap-1.5 pl-1.5!">
+                                        <x-provider-logo :path="$subscription->logo_path" class="rounded-full" />
+                                        {{ $subscription->name }}
+                                    </x-choice-chip>
+                                @endforeach
+                            </div>
+                        @endif
+                    </fieldset>
                 @endif
-            </fieldset>
-        @endif
 
-        <fieldset>
-            <legend class="mb-2 text-sm font-medium text-stone-400">Mit wem?</legend>
-            <div class="flex flex-wrap gap-2">
-                <x-choice-chip wire:click="chooseAlone" :active="$selectedIds === []">Allein</x-choice-chip>
-                @foreach ($this->companions as $companion)
-                    <x-choice-chip wire:key="companion-{{ $companion->id }}" wire:click="toggleCompanion({{ $companion->id }})" :active="in_array($companion->id, $selectedIds, true)">
-                        {{ $companion->name }}@if ($companion->max_fsk !== null)<span class="ml-1 text-xs opacity-60">FSK {{ $companion->max_fsk }}</span>@endif
-                    </x-choice-chip>
-                @endforeach
-                @if ($this->companions->isEmpty())
-                    <a href="{{ route('settings') }}" wire:navigate class="self-center text-sm text-stone-500 underline-offset-2 hover:text-stone-300 hover:underline">Begleitungen anlegen</a>
-                @endif
-            </div>
-        </fieldset>
+                <fieldset>
+                    <legend class="mb-2 text-sm font-medium text-stone-400">Mit wem?</legend>
+                    <div class="flex flex-wrap gap-2">
+                        <x-choice-chip wire:click="chooseAlone" :active="$selectedIds === []">Allein</x-choice-chip>
+                        @foreach ($this->companions as $companion)
+                            <x-choice-chip wire:key="companion-{{ $companion->id }}" wire:click="toggleCompanion({{ $companion->id }})" :active="in_array($companion->id, $selectedIds, true)">
+                                {{ $companion->name }}@if ($companion->max_fsk !== null)<span class="ml-1 text-xs opacity-60">FSK {{ $companion->max_fsk }}</span>@endif
+                            </x-choice-chip>
+                        @endforeach
+                        @if ($this->companions->isEmpty())
+                            <a href="{{ route('settings') }}" wire:navigate class="self-center text-sm text-stone-500 underline-offset-2 hover:text-stone-300 hover:underline">Begleitungen anlegen</a>
+                        @endif
+                    </div>
+                </fieldset>
 
-        <fieldset>
-            <legend class="mb-2 text-sm font-medium text-stone-400">Wie viel Zeit?</legend>
-            <div class="flex flex-wrap gap-2">
-                <x-choice-chip wire:click="chooseTime('100')" :active="$time === '100'">unter 100 Min.</x-choice-chip>
-                <x-choice-chip wire:click="chooseTime('130')" :active="$time === '130'">unter 130 Min.</x-choice-chip>
-                <x-choice-chip wire:click="chooseTime('')" :active="$time === ''">egal</x-choice-chip>
-            </div>
-        </fieldset>
+                <fieldset>
+                    <legend class="mb-2 text-sm font-medium text-stone-400">Wie viel Zeit?</legend>
+                    <div class="flex flex-wrap gap-2">
+                        <x-choice-chip wire:click="chooseTime('100')" :active="$time === '100'">unter 100 Min.</x-choice-chip>
+                        <x-choice-chip wire:click="chooseTime('130')" :active="$time === '130'">unter 130 Min.</x-choice-chip>
+                        <x-choice-chip wire:click="chooseTime('')" :active="$time === ''">egal</x-choice-chip>
+                    </div>
+                </fieldset>
 
-        <fieldset>
-            <legend class="mb-2 text-sm font-medium text-stone-400">Worauf hast du Lust?</legend>
-            <div class="flex flex-wrap gap-2">
-                @foreach ($moods as $moodKey => $moodOption)
-                    <x-choice-chip wire:key="mood-{{ $moodKey }}" wire:click="chooseMood('{{ $moodKey }}')" :active="$mood === $moodKey">{{ $moodOption['label'] }}</x-choice-chip>
-                @endforeach
-                <x-choice-chip wire:click="chooseMood('')" :active="$mood === ''">egal</x-choice-chip>
+                <fieldset>
+                    <legend class="mb-2 text-sm font-medium text-stone-400">Worauf hast du Lust?</legend>
+                    <div class="flex flex-wrap gap-2">
+                        @foreach ($moods as $moodKey => $moodOption)
+                            <x-choice-chip wire:key="mood-{{ $moodKey }}" wire:click="chooseMood('{{ $moodKey }}')" :active="$mood === $moodKey">{{ $moodOption['label'] }}</x-choice-chip>
+                        @endforeach
+                        <x-choice-chip wire:click="chooseMood('')" :active="$mood === ''">egal</x-choice-chip>
+                    </div>
+                </fieldset>
+
+                <button type="button" x-on:click="filtersOpen = false; $refs.filterToggle.focus()" class="min-h-11 w-full rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-stone-950 transition hover:bg-amber-300 sm:w-auto">Vorschläge ansehen</button>
             </div>
-        </fieldset>
+        </div>
     </div>
 
-    <section class="mt-8" aria-live="polite">
+    <section class="mt-6" aria-live="polite">
         <div class="mb-3 flex items-baseline justify-between gap-3">
             <h2 class="text-sm font-medium tracking-wide text-stone-500 uppercase">Vorschläge</h2>
             @if ($result['candidates'] > 0)
@@ -95,13 +110,17 @@
             <p class="mb-3 text-sm text-amber-300">{{ $notice }}</p>
         @endif
 
+        @if ($this->moviesWithoutProviders > 0)
+            <p class="mb-3 text-sm text-amber-300">Für {{ $this->moviesWithoutProviders }} Watchlist-{{ $this->moviesWithoutProviders === 1 ? 'Film' : 'Filme' }} werden die Streaming-Infos gerade geladen – gleich neu laden.</p>
+        @endif
+
         @if ($result['suggestions']->isEmpty())
             <x-placeholder>
                 Kein ungesehener Film passt dazu.
                 @if ($source === 'plex')
-                    Lockere die Auswahl oder gleich deine Plex-Bibliothek in den <a href="{{ route('settings') }}" wire:navigate class="text-amber-300 underline-offset-2 hover:underline">Einstellungen</a> ab.
+                    Lockere die <button type="button" x-on:click="filtersOpen = true; $refs.filterToggle.focus()" class="text-amber-300 underline-offset-2 hover:underline">Auswahl</button> oder gleich deine Plex-Bibliothek in den <a href="{{ route('settings') }}" wire:navigate class="text-amber-300 underline-offset-2 hover:underline">Einstellungen</a> ab.
                 @else
-                    Lockere die Auswahl, füll deine <a href="{{ route('lists') }}" wire:navigate class="text-amber-300 underline-offset-2 hover:underline">Watchlist</a> oder schalte auf Plex-Bibliothek um.
+                    Lockere die <button type="button" x-on:click="filtersOpen = true; $refs.filterToggle.focus()" class="text-amber-300 underline-offset-2 hover:underline">Auswahl</button>, füll deine <a href="{{ route('lists') }}" wire:navigate class="text-amber-300 underline-offset-2 hover:underline">Watchlist</a> oder schalte auf Plex-Bibliothek um.
                 @endif
             </x-placeholder>
         @else

@@ -146,6 +146,27 @@ class Tonight extends Component
     }
 
     /**
+     * Die aktuelle Auswahl in Kurzform für die zugeklappte Filterzeile; „egal“ wird weggelassen.
+     *
+     * @return list<string>
+     */
+    #[Computed]
+    public function criteriaSummary(): array
+    {
+        $providers = $this->subscriptions->whereIn('provider_id', $this->selectedProviderIds)->pluck('name');
+        $companions = $this->selectedCompanions->pluck('name');
+        $timeLimit = self::TIME_LIMITS[$this->time] ?? null;
+
+        return array_values(array_filter([
+            $this->source === SuggestForTonight::SOURCE_PLEX ? 'Plex-Bibliothek' : 'Watchlist',
+            $providers->join(', ', ' oder '),
+            $companions->isEmpty() ? 'Allein' : 'Mit '.$companions->join(', ', ' und '),
+            $timeLimit !== null ? "unter {$timeLimit} Min." : null,
+            config("filmlog.moods.{$this->mood}.label"),
+        ]));
+    }
+
+    /**
      * Ungesehene Watchlist-Filme, deren Streaming-Anbieter noch nicht von TMDB geholt sind.
      */
     #[Computed]
@@ -309,7 +330,7 @@ class Tonight extends Component
     {
         $this->shownTmdbIds = [];
         $this->notice = null;
-        unset($this->selectedCompanions, $this->maxFsk, $this->selectedProviderIds, $this->moviesWithoutProviders, $this->result, $this->subscriptionsByMovie);
+        unset($this->selectedCompanions, $this->maxFsk, $this->selectedProviderIds, $this->criteriaSummary, $this->moviesWithoutProviders, $this->result, $this->subscriptionsByMovie);
     }
 
     /**

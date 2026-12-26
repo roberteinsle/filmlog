@@ -47,7 +47,7 @@ Inside a list:
 
 ## Tonight (Heute Abend)
 
-The start page answers "what do we watch tonight?" with three suggestions.
+The start page answers "what do we watch tonight?" with three suggestions right at the top. The line above them sums up the current choices, for example "Watchlist · Mit Familie · unter 130 Min."; anything set to "egal" is left out. **Ändern** unfolds the choices, the suggestions update with every tap, and **Vorschläge ansehen** folds them away again:
 
 1. **Woher?** Watchlist (default) or the Plex library
 2. **Bei welchem Abo?** (watchlist only) limit to films on selected streaming subscriptions

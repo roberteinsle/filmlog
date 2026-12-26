@@ -122,7 +122,10 @@ def push(output: Path) -> None:
 
         git("-c", f"user.name={COMMIT_NAME}", "-c", f"user.email={COMMIT_EMAIL}",
             "commit", "--quiet", "-m", f"Wiki aus handbuch/ neu erzeugt ({revision})", cwd=clone)
-        git("push", "--quiet", "origin", "HEAD", cwd=clone)
+        try:
+            git("push", "--quiet", "origin", "HEAD", cwd=clone)
+        except subprocess.CalledProcessError as error:
+            raise SystemExit(f"Push ins Wiki-Repo {remote} fehlgeschlagen ({error.stderr.strip()}).") from error
         print(f"Wiki gepusht: {remote}")
 
 

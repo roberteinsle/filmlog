@@ -36,6 +36,7 @@ Queue, cache and sessions use the database (`QUEUE_CONNECTION`, `CACHE_STORE`, `
 | Key | Default | Description |
 |---|---|---|
 | `login_link_minutes` | 15 | Lifetime of a login link |
+| `login_link_daily_limit` | 20 | Login mails sent within 24 hours, for all IPs together |
 | `login_lifetime_days` | 7 | Absolute lifetime of a login |
 | `tmdb_min_votes` | 500 | Minimum TMDB votes for the TMDB rating filter and "Gegen den Strom" |
 | `movie_cache_days` | 30 | Age after which the nightly job refreshes a film |

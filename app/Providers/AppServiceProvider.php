@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Http\Middleware\EnsureLoginIsFresh;
 use App\Http\Responses\PasskeyLoginResponse;
 use App\Models\User;
 use App\Services\Plex\PlexClient;
@@ -12,6 +13,7 @@ use Illuminate\Support\Str;
 use Laravel\Passkeys\Contracts\PasskeyLoginResponse as PasskeyLoginResponseContract;
 use Laravel\Passkeys\Contracts\PasskeyUser;
 use Laravel\Passkeys\Passkeys;
+use Livewire\Livewire;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -44,5 +46,8 @@ class AppServiceProvider extends ServiceProvider
         Passkeys::authorizeLoginUsing(fn (Request $request, PasskeyUser $user): bool => $user instanceof User
             && filled(config('filmlog.admin_email'))
             && Str::lower($user->email) === Str::lower((string) config('filmlog.admin_email')));
+
+        // Die 7-Tage-Grenze gilt auch für Aktionen auf einer schon offenen Seite, nicht nur für Seitenaufrufe.
+        Livewire::addPersistentMiddleware([EnsureLoginIsFresh::class]);
     }
 }

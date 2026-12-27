@@ -17,6 +17,9 @@ return [
 
     'login_link_minutes' => 15,
 
+    // Höchstzahl verschickter Login-Mails in 24 Stunden, unabhängig von der IP
+    'login_link_daily_limit' => 20,
+
     'login_lifetime_days' => 7,
 
     /*

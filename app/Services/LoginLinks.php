@@ -5,7 +5,9 @@ namespace App\Services;
 use App\Mail\LoginLinkMail;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 
 /**
@@ -15,6 +17,8 @@ use Illuminate\Support\Str;
 class LoginLinks
 {
     private const string CACHE_PREFIX = 'login-link:';
+
+    private const string DAILY_LIMIT_KEY = 'login-link-mails';
 
     /**
      * Format der Tokens (Str::random(64)); wird auch als Routen-Constraint genutzt.
@@ -26,6 +30,9 @@ class LoginLinks
      * Für alle anderen Adressen passiert bewusst nichts (keine Auskunft,
      * welche Adressen existieren). Der Versand läuft erst nach der Antwort,
      * damit auch die Antwortzeit nichts verrät.
+     *
+     * Ist die Tagesgrenze erreicht, geht keine Mail mehr raus. Das steht nur im
+     * Log, denn eine Meldung auf der Seite würde die Admin-Adresse bestätigen.
      */
     public function send(string $email): void
     {
@@ -34,6 +41,14 @@ class LoginLinks
         }
 
         defer(function () use ($email): void {
+            if (RateLimiter::tooManyAttempts(self::DAILY_LIMIT_KEY, (int) config('filmlog.login_link_daily_limit'))) {
+                Log::warning('Tagesgrenze für Login-Mails erreicht, es wurde keine Mail verschickt.');
+
+                return;
+            }
+
+            RateLimiter::hit(self::DAILY_LIMIT_KEY, 86400);
+
             $token = Str::random(64);
             $minutes = (int) config('filmlog.login_link_minutes');
 

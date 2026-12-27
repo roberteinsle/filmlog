@@ -4,7 +4,9 @@ use App\Http\Middleware\EnsureLoginIsFresh;
 use App\Livewire\Auth\Login;
 use App\Mail\LoginLinkMail;
 use App\Models\User;
+use Illuminate\Support\Defer\DeferredCallbackCollection;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Route;
 use Livewire\Livewire;
 
 /**
@@ -54,6 +56,40 @@ test('a login link is mailed to the admin address', function () {
             && $mail->validMinutes === 15
             && str_starts_with($mail->url, route('login').'/link/');
     });
+});
+
+test('a forged X-Forwarded-Host or X-Forwarded-Prefix header does not change generated links', function (string $header, string $value) {
+    Route::get('/link-probe', fn (): string => route('login.link', ['token' => str_repeat('a', 64)]));
+
+    $this->get('https://filmlog.test/link-probe', [$header => $value])
+        ->assertOk()
+        ->assertContent('https://filmlog.test/anmelden/link/'.str_repeat('a', 64));
+})->with([
+    'host' => ['X-Forwarded-Host', 'evil.example.net'],
+    'prefix' => ['X-Forwarded-Prefix', '/evil'],
+]);
+
+test('links use https when the proxy terminates TLS', function () {
+    Route::get('/link-probe', fn (): string => route('login'));
+
+    $this->get('http://filmlog.test/link-probe', ['X-Forwarded-Proto' => 'https', 'X-Forwarded-Port' => '443'])
+        ->assertContent('https://filmlog.test/anmelden');
+});
+
+test('the login mail is sent only after the response', function () {
+    Mail::fake();
+    $this->withDefer();
+
+    Livewire::test(Login::class)
+        ->set('email', 'admin@example.com')
+        ->call('sendLink')
+        ->assertSet('linkSent', true);
+
+    Mail::assertNothingSent();
+
+    app(DeferredCallbackCollection::class)->invoke();
+
+    Mail::assertSentCount(1);
 });
 
 test('no mail is sent for other addresses, but the response looks the same', function () {

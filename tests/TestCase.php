@@ -11,5 +11,8 @@ abstract class TestCase extends BaseTestCase
         parent::setUp();
 
         $this->withoutVite();
+
+        // defer() läuft sofort, weil Livewire-Tests die Middleware auslassen, die es nach der Antwort ausführt.
+        $this->withoutDefer();
     }
 }

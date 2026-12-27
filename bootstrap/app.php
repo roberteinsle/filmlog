@@ -13,8 +13,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Coolify-Proxy (Traefik/Caddy) terminiert TLS vor dem Container
-        $middleware->trustProxies(at: '*');
+        // Coolify-Proxy (Traefik/Caddy) terminiert TLS vor dem Container. X-Forwarded-Host und -Prefix
+        // zählen bewusst nicht: Sonst könnte ein Fremder den Login-Link in der Mail auf seinen Host umlenken.
+        $middleware->trustProxies(
+            at: '*',
+            headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PORT | Request::HEADER_X_FORWARDED_PROTO,
+        );
 
         // Plex schickt Webhooks ohne CSRF-Token; abgesichert über das geheime Pfad-Token.
         $middleware->validateCsrfTokens(except: ['webhooks/*']);

@@ -15,7 +15,9 @@ The message now includes the server's reason in brackets.
 
 ## Login link never arrives
 
-Check the mail settings (`MAIL_*`). Locally the mail is in `storage/logs/laravel.log`. Requests are throttled; wait a few minutes after several attempts.
+Check the mail settings (`MAIL_*`). Locally the mail is in `storage/logs/laravel.log`. Requests are throttled; wait a few minutes after several attempts. The page always reports success, because the mail is sent after the response; delivery errors only show up in the server log.
+
+If the link points to an internal host name, your reverse proxy does not pass the original `Host` header. Filmlog ignores `X-Forwarded-Host` on purpose.
 
 ## Plex scrobbles do not show up
 

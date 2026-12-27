@@ -24,7 +24,8 @@ class LoginLinks
     /**
      * Verschickt einen Login-Link, falls die Adresse die des Admins ist.
      * Für alle anderen Adressen passiert bewusst nichts (keine Auskunft,
-     * welche Adressen existieren).
+     * welche Adressen existieren). Der Versand läuft erst nach der Antwort,
+     * damit auch die Antwortzeit nichts verrät.
      */
     public function send(string $email): void
     {
@@ -32,15 +33,17 @@ class LoginLinks
             return;
         }
 
-        $token = Str::random(64);
-        $minutes = (int) config('filmlog.login_link_minutes');
+        defer(function () use ($email): void {
+            $token = Str::random(64);
+            $minutes = (int) config('filmlog.login_link_minutes');
 
-        Cache::put(self::CACHE_PREFIX.hash('sha256', $token), Str::lower($email), now()->addMinutes($minutes));
+            Cache::put(self::CACHE_PREFIX.hash('sha256', $token), Str::lower($email), now()->addMinutes($minutes));
 
-        Mail::to($email)->send(new LoginLinkMail(
-            url: route('login.link', ['token' => $token]),
-            validMinutes: $minutes,
-        ));
+            Mail::to($email)->send(new LoginLinkMail(
+                url: route('login.link', ['token' => $token]),
+                validMinutes: $minutes,
+            ));
+        });
     }
 
     /**

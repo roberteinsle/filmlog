@@ -16,7 +16,8 @@ Enter the admin address and Filmlog mails a link.
 
 - The link is valid for 15 minutes and works only once.
 - Opening it shows a confirmation page; only the explicit confirmation logs in, so mail scanners that open links do not burn them.
-- Other addresses receive nothing, but the page looks exactly the same, so the admin address cannot be guessed.
+- Other addresses receive nothing, but the page looks exactly the same. The mail is sent after the response, so the response time does not reveal the admin address either.
+- The link uses the host of the request. Filmlog ignores `X-Forwarded-Host` and `X-Forwarded-Prefix`, so a forged header cannot point the link to another site. Your reverse proxy must pass the original `Host` header (Traefik and Caddy do so by default).
 - Requests are throttled per address and IP.
 - The account is created on the first successful login.
 

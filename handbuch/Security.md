@@ -19,7 +19,7 @@ Enter the admin address and Filmlog mails a link.
 - The mail uses the dark colors of the app and contains no images, because mail clients often block them.
 - Other addresses receive nothing, but the page looks exactly the same. The mail is sent after the response, so the response time does not reveal the admin address either.
 - The link uses the host of the request. Filmlog ignores `X-Forwarded-Host` and `X-Forwarded-Prefix`, so a forged header cannot point the link to another site. Your reverse proxy must pass the original `Host` header (Traefik and Caddy do so by default).
-- Requests are throttled per address and IP.
+- Requests are throttled per address and IP. In addition, at most 20 login mails are sent within 24 hours (`login_link_daily_limit`). Above that the page looks the same, no mail is sent and the server log shows a warning; passkeys keep working.
 - The account is created on the first successful login.
 
 ### Authenticator code (second factor for login links)
@@ -32,7 +32,7 @@ With an authenticator app set up under *Settings → Sicherheit*, a login link a
 
 ## Session
 
-A login lasts at most seven days, no matter how active you are. Afterwards a new login is required.
+A login lasts at most seven days, no matter how active you are. Afterwards a new login is required, also for actions on a page that is still open.
 
 Changing passkeys or the authenticator app requires a fresh confirmation: a login within the last three hours (`AUTH_PASSWORD_TIMEOUT`) or a confirmation with an existing passkey.
 

@@ -4,7 +4,9 @@ use App\Http\Middleware\EnsureLoginIsFresh;
 use App\Livewire\Auth\Login;
 use App\Mail\LoginLinkMail;
 use App\Models\User;
+use App\Services\LoginLinks;
 use Illuminate\Support\Defer\DeferredCallbackCollection;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
 use Livewire\Livewire;
@@ -129,6 +131,38 @@ test('login link requests are throttled', function () {
     Mail::assertSentCount(3);
 });
 
+test('at most 20 login mails are sent within 24 hours, regardless of the IP', function () {
+    Mail::fake();
+    Log::spy();
+    $loginLinks = app(LoginLinks::class);
+
+    foreach (range(1, 21) as $attempt) {
+        $loginLinks->send('admin@example.com');
+    }
+
+    Mail::assertSentCount(20);
+    Log::shouldHaveReceived('warning')->once();
+
+    $this->travel(25)->hours();
+    $loginLinks->send('admin@example.com');
+
+    Mail::assertSentCount(21);
+});
+
+test('the page does not reveal that the daily mail limit is reached', function () {
+    Mail::fake();
+    config(['filmlog.login_link_daily_limit' => 1]);
+    app(LoginLinks::class)->send('admin@example.com');
+
+    Livewire::test(Login::class)
+        ->set('email', 'admin@example.com')
+        ->call('sendLink')
+        ->assertHasNoErrors()
+        ->assertSet('linkSent', true);
+
+    Mail::assertSentCount(1);
+});
+
 test('opening the link only shows a confirmation and does not log in', function () {
     $token = requestLoginToken();
 
@@ -190,6 +224,34 @@ test('a login stays valid for 7 days', function () {
     $this->get(route('tonight'))->assertRedirect(route('login'));
     $this->assertGuest();
 });
+
+test('actions on an open page stop working when the 7 days are over', function (int $days, bool $staysLoggedIn) {
+    $this->actingAs(User::factory()->create())
+        ->withSession([EnsureLoginIsFresh::SESSION_KEY => now()->getTimestamp()]);
+
+    // Livewire::test() überspringt die Middleware, deshalb eine echte Anfrage an den Update-Endpunkt.
+    preg_match('/wire:snapshot="([^"]+)"/', $this->get(route('lists'))->assertOk()->getContent(), $match);
+    $this->travel($days)->days();
+
+    $response = $this->withHeaders(['X-Livewire' => '1'])->postJson(Livewire::getUpdateUri(), [
+        'components' => [[
+            'snapshot' => html_entity_decode($match[1], ENT_QUOTES),
+            'updates' => [],
+            'calls' => [['method' => '$refresh', 'params' => [], 'metadata' => []]],
+        ]],
+    ]);
+
+    if ($staysLoggedIn) {
+        $response->assertOk();
+        $this->assertAuthenticated();
+    } else {
+        $response->assertRedirect(route('login'));
+        $this->assertGuest();
+    }
+})->with([
+    'after 6 days' => [6, true],
+    'after 8 days' => [8, false],
+]);
 
 test('a session without login timestamp is logged out', function () {
     $this->actingAs(User::factory()->create())

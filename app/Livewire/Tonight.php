@@ -270,6 +270,11 @@ class Tonight extends Component
 
     public function nowPlaying(int $tmdbId, LogViewing $logViewing): void
     {
+        // Doppeltipp: Die Sichtung ist schon eingetragen und der Dialog offen.
+        if ($this->showViewingDialog && $this->nowPlayingTmdbId === $tmdbId) {
+            return;
+        }
+
         $movie = Movie::findOrFail($tmdbId);
 
         $viewing = $logViewing->handle(

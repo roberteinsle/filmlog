@@ -71,7 +71,7 @@
                     @if ($this->isConfirmed)
                         <button type="button" wire:click="deletePasskey({{ $passkey->id }})"
                                 wire:confirm="Passkey „{{ $passkey->name }}“ löschen?"
-                                class="shrink-0 text-xs text-stone-500 hover:text-red-400">Löschen</button>
+                                class="-my-1 min-h-11 shrink-0 pl-3 text-sm text-red-400/90 hover:text-red-300">Löschen</button>
                     @endif
                 </li>
             @endforeach
@@ -79,11 +79,14 @@
     @endif
 
     @if ($this->isConfirmed)
-        <form x-on:submit.prevent="addPasskey" x-show="window.Passkeys?.isSupported()" class="flex flex-wrap gap-2">
-            <input type="text" x-model="passkeyName" maxlength="50" placeholder="Name, z. B. iPhone" aria-label="Name des neuen Passkeys"
-                   class="min-w-0 flex-1 rounded-lg border border-stone-700 bg-stone-900 px-3 py-2 text-sm outline-none placeholder:text-stone-600 focus:border-amber-400">
+        <form x-on:submit.prevent="addPasskey" x-show="window.Passkeys?.isSupported()" class="flex flex-wrap items-end gap-2">
+            <div class="min-w-40 flex-1">
+                <label for="new-passkey-name" class="mb-1.5 block text-sm font-medium text-stone-300">Name des neuen Passkeys</label>
+                <input id="new-passkey-name" type="text" x-model="passkeyName" maxlength="50" placeholder="z. B. iPhone"
+                       class="min-h-11 w-full rounded-lg border border-stone-700 bg-stone-900 px-3 py-2 text-base outline-none placeholder:text-stone-500 focus:border-amber-400 sm:text-sm">
+            </div>
             <button type="submit" x-bind:disabled="busy"
-                    class="rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-stone-950 hover:bg-amber-300 disabled:opacity-60">Passkey hinzufügen</button>
+                    class="min-h-11 rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-stone-950 hover:bg-amber-300 disabled:opacity-60">Passkey hinzufügen</button>
         </form>
     @endif
 
@@ -110,10 +113,10 @@
             <div class="flex flex-wrap gap-4 text-sm">
                 <button type="button" wire:click="regenerateRecoveryCodes"
                         wire:confirm="Neue Wiederherstellungscodes erzeugen? Die alten werden ungültig."
-                        class="text-stone-300 hover:text-stone-100">Neue Wiederherstellungscodes</button>
+                        class="min-h-11 text-stone-300 hover:text-stone-100">Neue Wiederherstellungscodes</button>
                 <button type="button" wire:click="disableTwoFactor"
                         wire:confirm="Authenticator-App entfernen? Dann reicht der Login-Link allein."
-                        class="text-stone-500 hover:text-red-400">Entfernen</button>
+                        class="min-h-11 text-red-400/90 hover:text-red-300">Entfernen</button>
             </div>
         @endif
     @elseif ($pendingSecret)
@@ -124,21 +127,22 @@
                 oder tippe diesen Schlüssel ein:
             </p>
             <p class="rounded-lg bg-stone-900 px-3 py-2 font-mono text-sm break-all text-stone-100 select-all">{{ trim(chunk_split($pendingSecret, 4, ' ')) }}</p>
-            <form wire:submit="confirmTwoFactorSetup" class="flex flex-wrap items-start gap-2">
-                <div class="min-w-0 flex-1">
-                    <input type="text" wire:model="setupCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-stelliger Code" aria-label="Code aus der Authenticator-App"
-                           class="w-full rounded-lg border border-stone-700 bg-stone-900 px-3 py-2 font-mono text-sm outline-none placeholder:font-sans placeholder:text-stone-600 focus:border-amber-400">
-                    @error('setupCode') <p class="mt-1 text-sm text-red-400">{{ $message }}</p> @enderror
+            <form wire:submit="confirmTwoFactorSetup" class="flex flex-wrap items-end gap-2">
+                <div class="min-w-40 flex-1">
+                    <label for="setup-code" class="mb-1.5 block text-sm font-medium text-stone-300">Code aus der App</label>
+                    <input id="setup-code" type="text" wire:model="setupCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 Ziffern"
+                           class="min-h-11 w-full rounded-lg border border-stone-700 bg-stone-900 px-3 py-2 font-mono text-base outline-none placeholder:font-sans placeholder:text-stone-500 focus:border-amber-400 sm:text-sm">
                 </div>
-                <button type="submit" class="rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-stone-950 hover:bg-amber-300">Bestätigen</button>
-                <button type="button" wire:click="cancelTwoFactorSetup" class="px-2 py-2 text-sm text-stone-400 hover:text-stone-100">Abbrechen</button>
+                <button type="submit" class="min-h-11 rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-stone-950 hover:bg-amber-300">Bestätigen</button>
+                <button type="button" wire:click="cancelTwoFactorSetup" class="min-h-11 px-2 py-2 text-sm text-stone-400 hover:text-stone-100">Abbrechen</button>
+                @error('setupCode') <p class="w-full text-sm text-red-400">{{ $message }}</p> @enderror
             </form>
         </div>
     @else
         <p class="mb-3 text-sm text-stone-400">Nicht eingerichtet: Ohne Passkey reicht im Moment der Login-Link allein.</p>
         @if ($this->isConfirmed)
             <button type="button" wire:click="startTwoFactorSetup"
-                    class="rounded-lg border border-stone-700 px-4 py-2 text-sm font-medium text-stone-200 transition hover:border-stone-500">Authenticator-App einrichten</button>
+                    class="min-h-11 rounded-lg border border-stone-700 px-4 py-2 text-sm font-medium text-stone-200 transition hover:border-stone-500">Authenticator-App einrichten</button>
         @endif
     @endif
 </section>

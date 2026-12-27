@@ -134,6 +134,12 @@ p { text-wrap: pretty; }
 .hero .lead { max-width: 480px; margin-top: var(--space-300); color: #d6d3d1; font-size: 1.125rem; line-height: 1.75rem; }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-300); margin-top: var(--space-500); }
 
+/* App screens */
+.shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-400); }
+.shot { margin: 0; }
+.shot img { width: 100%; max-width: 320px; height: auto; border: 1px solid var(--border-strong); border-radius: 24px; }
+.shot figcaption { max-width: 320px; margin-top: var(--space-200); }
+
 /* Status banner of the app */
 .banner { display: flex; gap: var(--space-100); align-items: flex-start; padding: var(--space-100) var(--space-200); border-radius: 12px; border: 1px solid; }
 .banner--seen { border-color: rgba(16, 185, 129, 0.4); background: var(--green-soft); color: #d1fae5; }
@@ -254,6 +260,9 @@ footer { border-top: 1px solid var(--border); padding: var(--space-500) 0 var(--
     .nav { gap: var(--space-200); padding-left: var(--space-200); }
     .nav-links { display: none; }
     .features { grid-template-columns: 1fr; }
+    /* Swipe through the screens, the next one peeks in */
+    .shots { grid-template-columns: repeat(3, 76%); gap: var(--space-200); overflow-x: auto; scroll-snap-type: x proximity; margin: 0 calc(var(--space-300) * -1); padding: 0 var(--space-300); scroll-padding: 0 var(--space-300); }
+    .shot { scroll-snap-align: start; }
     section, .tagline { padding: var(--space-700) 0; }
 }
 

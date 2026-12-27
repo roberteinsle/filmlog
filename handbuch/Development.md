@@ -3,6 +3,7 @@
 ## Conventions
 
 - Follow the existing code: class based Livewire components in `app/Livewire` with views in `resources/views/livewire`, actions for domain logic, PHPDoc instead of inline comments, explicit types.
+- Validation messages are German and live in `lang/de/validation.php`. Add the message there when you use a rule for the first time, otherwise the English one from Laravel appears.
 - New features connect through the existing registries (service container, actions, Livewire events, queue, scheduler, config), never through direct access between modules. See [Architecture](Architecture.md).
 - UI text is German, code and identifiers are English.
 - No personal data in the repository: not in code, docs, the handbook, the wiki, commits or issues. Use neutral examples (`admin@example.com`, `filmlog.example.com`).

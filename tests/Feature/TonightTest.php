@@ -179,6 +179,17 @@ test('now playing logs a viewing for today with the chosen companions and opens 
         ->and($component->instance()->result['candidates'])->toBe(0);
 });
 
+test('a double tap on now playing logs only one viewing', function () {
+    $heat = tonightCandidate(['title' => 'Heat']);
+
+    Livewire::test(Tonight::class)
+        ->call('nowPlaying', $heat->tmdb_id)
+        ->call('nowPlaying', $heat->tmdb_id)
+        ->assertSet('showViewingDialog', true);
+
+    expect(Viewing::count())->toBe(1);
+});
+
 test('closing the rating keeps the viewing and the movie can stay on the watchlist', function () {
     $heat = tonightCandidate(['title' => 'Heat']);
 

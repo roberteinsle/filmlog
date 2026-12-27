@@ -1,6 +1,6 @@
 # Features
 
-Filmlog has six main areas, reachable from the navigation (bottom bar on phones, top bar on larger screens): **Heute Abend**, **Suche**, **Listen**, **Kinocharts**, **Tagebuch** and **Rückblick**. Settings live behind the gear icon.
+Filmlog has six main areas: **Heute Abend**, **Suche**, **Listen**, **Kinocharts**, **Tagebuch** and **Rückblick**. On larger screens all of them are in the top bar, with the settings behind the gear icon. On phones the bottom bar holds five of them; **Kinocharts**, **Einstellungen** and **Abmelden** are in the **Menü** at the top right.
 
 On an iPhone or iPad, open Filmlog in Safari and choose **Share > Add to Home Screen** to get it as an app icon. iOS keeps the icon from the moment it was added, so after an icon change remove the old one and add it again.
 
@@ -30,7 +30,7 @@ Type at least two characters. Results come live from TMDB in German, each with i
 - **Streamt bei**: all flat rate, free and ad supported offers in Germany; your subscriptions are highlighted
 - **Mit Plex abgleichen**: syncs the Plex library right away instead of waiting for the night
 - **Collection**: if the film belongs to a series (for example Jurassic Park), all parts with year and status, the current part highlighted
-- **Gesehen / Wieder gesehen** opens the viewing dialog, **Zur Liste** manages list membership
+- **Gesehen / Wieder gesehen** opens the viewing dialog, **Zur Liste** manages list membership; on phones both stay fixed above the bottom bar
 
 ### Viewing dialog
 
@@ -59,7 +59,7 @@ The start page answers "what do we watch tonight?" with three suggestions right 
 
 Seen films are never suggested. Order follows the watchlist rank, then the TMDB rating, with a little randomness so the same three do not show up every evening. **Andere Vorschläge** hides the shown films and draws again; when everything has been shown it starts over. With an age or time limit set, films without a known rating or runtime are left out.
 
-**Läuft gerade** logs a viewing for now, including the chosen companions, opens the rating dialog and afterwards offers to remove the film from the watchlist. All choices are kept in the URL, so a favourite combination can be bookmarked.
+**Läuft gerade** logs a viewing for now (once, even after a double tap), including the chosen companions, opens the rating dialog and afterwards offers to remove the film from the watchlist. All choices are kept in the URL, so a favourite combination can be bookmarked.
 
 ## Diary (Tagebuch)
 

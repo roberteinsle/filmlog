@@ -10,7 +10,7 @@
                 <div class="h-16 w-11 shrink-0 rounded-md bg-stone-800 shadow-md shadow-black/60 ring-1 ring-stone-950" title="{{ $movie->title }}"></div>
             @endif
         @empty
-            <div class="flex h-16 w-11 items-center justify-center rounded-md border border-dashed border-stone-700 text-stone-600">∅</div>
+            <div class="flex h-16 w-11 items-center justify-center rounded-md border border-dashed border-stone-700 text-stone-500">∅</div>
         @endforelse
     </div>
     <div class="min-w-0">

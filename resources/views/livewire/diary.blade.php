@@ -26,7 +26,7 @@
                 <section wire:key="month-{{ $month }}">
                     <h2 class="sticky top-14 z-10 -mx-4 mb-2 flex items-baseline justify-between bg-stone-950/95 px-4 py-2 text-sm font-medium tracking-wide text-stone-400 uppercase backdrop-blur">
                         {{ \Illuminate\Support\Carbon::createFromFormat('!Y-m', $month)->translatedFormat('F Y') }}
-                        <span class="text-xs font-normal tracking-normal text-stone-600 normal-case">{{ $viewings->count() }} {{ $viewings->count() === 1 ? 'Film' : 'Filme' }}</span>
+                        <span class="text-xs font-normal tracking-normal text-stone-500 normal-case">{{ $viewings->count() }} {{ $viewings->count() === 1 ? 'Film' : 'Filme' }}</span>
                     </h2>
 
                     <ol class="divide-y divide-stone-800/70">
@@ -58,7 +58,7 @@
 
                                     <p class="mt-1 text-sm text-stone-400">
                                         @if ($viewing->rating !== null)
-                                            <span class="font-semibold text-amber-300">{{ $viewing->rating }}</span><span class="text-stone-600">/10</span> ·
+                                            <span class="font-semibold text-amber-300">{{ $viewing->rating }}</span><span class="text-stone-500">/10</span> ·
                                         @endif
                                         {{ $viewing->companions->isEmpty() ? 'allein' : 'mit '.$viewing->companions->pluck('name')->join(', ', ' und ') }}
                                     </p>
@@ -68,11 +68,11 @@
                                     @endif
                                 </div>
 
-                                <div class="flex shrink-0 flex-col items-end gap-1 text-xs sm:flex-row sm:items-start sm:gap-3">
-                                    <button type="button" wire:click="editViewing({{ $viewing->id }})" class="text-stone-500 hover:text-stone-200">Bearbeiten</button>
+                                <div class="-my-2 flex shrink-0 flex-col items-end text-sm sm:flex-row sm:items-start">
+                                    <button type="button" wire:click="editViewing({{ $viewing->id }})" class="min-h-11 pl-3 text-stone-400 hover:text-stone-200">Bearbeiten</button>
                                     <button type="button" wire:click="deleteViewing({{ $viewing->id }})"
                                             wire:confirm="Sichtung von „{{ $viewing->movie->title }}“ am {{ $watchedAt->format('d.m.Y') }} löschen?"
-                                            class="text-stone-500 hover:text-red-400">Löschen</button>
+                                            class="min-h-11 pl-3 text-red-400/90 hover:text-red-300">Löschen</button>
                                 </div>
                             </li>
                         @endforeach
@@ -83,7 +83,7 @@
 
         @if ($hasMore)
             <div class="mt-6 text-center">
-                <button type="button" wire:click="showMore" class="rounded-lg border border-stone-700 px-4 py-2 text-sm text-stone-300 hover:border-stone-500">Ältere Sichtungen anzeigen</button>
+                <button type="button" wire:click="showMore" class="min-h-11 rounded-lg border border-stone-700 px-4 py-2 text-sm text-stone-300 hover:border-stone-500">Ältere Sichtungen anzeigen</button>
             </div>
         @endif
     @endif

@@ -13,7 +13,7 @@
     <div class="mb-6 flex items-center gap-3">
         <label for="chart-year" class="text-sm text-stone-400">Jahr</label>
         <select id="chart-year" wire:change="chooseYear($event.target.value)"
-                class="rounded-lg border border-stone-700 bg-stone-900 px-3 py-2 text-sm outline-none focus:border-amber-400">
+                class="min-h-11 rounded-lg border border-stone-700 bg-stone-900 px-3 py-2 text-base outline-none focus:border-amber-400 sm:text-sm">
             @foreach ($this->years as $yearOption)
                 <option value="{{ $yearOption }}" @selected($yearOption === $this->selectedYear)>{{ $yearOption }}</option>
             @endforeach
@@ -64,7 +64,7 @@
                                 $formatVisitors($entry->visitors),
                             ])->filter()->join(' · ') }}
                             @if (! $movie && $entry->resolved_at)
-                                · <span class="text-stone-600">bei TMDB nicht gefunden</span>
+                                · <span class="text-stone-500">bei TMDB nicht gefunden</span>
                             @endif
                         </p>
                         @if ($movie)
@@ -88,8 +88,8 @@
             @endforeach
         </ol>
 
-        <p class="mt-6 text-xs text-stone-600">
-            Quelle: <a href="{{ $sourceUrl }}" target="_blank" rel="noopener noreferrer" class="underline-offset-2 hover:text-stone-400 hover:underline">InsideKino – Die erfolgreichsten Filme in Deutschland {{ $this->selectedYear }}</a>
+        <p class="mt-6 text-xs text-stone-500">
+            Quelle: <a href="{{ $sourceUrl }}" target="_blank" rel="noopener noreferrer" class="underline-offset-2 hover:text-stone-300 hover:underline">InsideKino – Die erfolgreichsten Filme in Deutschland {{ $this->selectedYear }}</a>
         </p>
     @endif
 </div>

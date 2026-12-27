@@ -1,5 +1,5 @@
 @php
-    $selectClass = 'w-full rounded-lg border bg-stone-900 px-2.5 py-2 text-sm outline-none focus:border-amber-400';
+    $selectClass = 'min-h-11 w-full rounded-lg border bg-stone-900 px-2.5 py-2 text-base outline-none focus:border-amber-400 sm:text-sm';
     $filterIsActive = $this->filter->isActive();
     $movies = $this->movies;
     $statuses = $this->statuses;
@@ -18,48 +18,66 @@
 
     @if ($totalCount > 0)
         <div class="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6" role="search" aria-label="Filter">
-            <select wire:model.live="minOwnRating" aria-label="Eigene Bewertung" @class([$selectClass, 'border-amber-400 text-amber-200' => $this->filter->minOwnRating !== null, 'border-stone-700' => $this->filter->minOwnRating === null])>
-                <option value="">Meine Bewertung</option>
-                @foreach (range(10, 5) as $rating)
-                    <option value="{{ $rating }}">ich ≥ {{ $rating }}</option>
-                @endforeach
-            </select>
-            <select wire:model.live="minTmdbRating" aria-label="TMDB-Bewertung" @class([$selectClass, 'border-amber-400 text-amber-200' => $this->filter->minTmdbRating !== null, 'border-stone-700' => $this->filter->minTmdbRating === null])>
-                <option value="">TMDB</option>
-                @foreach (array_reverse($tmdbLevels) as $level)
-                    <option value="{{ $level }}">TMDB ≥ {{ number_format($level, 1, ',', '') }}</option>
-                @endforeach
-            </select>
-            <select wire:model.live="genreId" aria-label="Genre" @class([$selectClass, 'border-amber-400 text-amber-200' => $this->filter->genreId !== null, 'border-stone-700' => $this->filter->genreId === null])>
-                <option value="">Genre</option>
-                @foreach ($options['genres'] as $id => $genre)
-                    <option value="{{ $id }}">{{ $genre }}</option>
-                @endforeach
-            </select>
-            <select wire:model.live="decade" aria-label="Jahrzehnt" @class([$selectClass, 'border-amber-400 text-amber-200' => $this->filter->decade !== null, 'border-stone-700' => $this->filter->decade === null])>
-                <option value="">Jahrzehnt</option>
-                @foreach ($options['decades'] as $decadeOption)
-                    <option value="{{ $decadeOption }}">{{ $decadeOption }}er</option>
-                @endforeach
-            </select>
-            <select wire:model.live="maxRuntime" aria-label="Laufzeit" @class([$selectClass, 'border-amber-400 text-amber-200' => $this->filter->maxRuntime !== null, 'border-stone-700' => $this->filter->maxRuntime === null])>
-                <option value="">Laufzeit</option>
-                @foreach ($runtimeLimits as $minutes)
-                    <option value="{{ $minutes }}">bis {{ $minutes }} Min.</option>
-                @endforeach
-            </select>
-            <select wire:model.live="maxFsk" aria-label="Altersfreigabe" @class([$selectClass, 'border-amber-400 text-amber-200' => $this->filter->maxFsk !== null, 'border-stone-700' => $this->filter->maxFsk === null])>
-                <option value="">FSK</option>
-                @foreach ($fskLevels as $fsk)
-                    <option value="{{ $fsk }}">bis FSK {{ $fsk }}</option>
-                @endforeach
-            </select>
+            <div class="min-w-0">
+                <label for="filter-minOwnRating" class="mb-1 block text-xs text-stone-400">Meine Bewertung</label>
+                <select id="filter-minOwnRating" wire:model.live="minOwnRating" @class([$selectClass, 'border-amber-400 text-amber-200' => $this->filter->minOwnRating !== null, 'border-stone-700' => $this->filter->minOwnRating === null])>
+                    <option value="">egal</option>
+                    @foreach (range(10, 5) as $rating)
+                        <option value="{{ $rating }}">ich ≥ {{ $rating }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="min-w-0">
+                <label for="filter-minTmdbRating" class="mb-1 block text-xs text-stone-400">TMDB-Bewertung</label>
+                <select id="filter-minTmdbRating" wire:model.live="minTmdbRating" @class([$selectClass, 'border-amber-400 text-amber-200' => $this->filter->minTmdbRating !== null, 'border-stone-700' => $this->filter->minTmdbRating === null])>
+                    <option value="">egal</option>
+                    @foreach (array_reverse($tmdbLevels) as $level)
+                        <option value="{{ $level }}">TMDB ≥ {{ number_format($level, 1, ',', '') }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="min-w-0">
+                <label for="filter-genreId" class="mb-1 block text-xs text-stone-400">Genre</label>
+                <select id="filter-genreId" wire:model.live="genreId" @class([$selectClass, 'border-amber-400 text-amber-200' => $this->filter->genreId !== null, 'border-stone-700' => $this->filter->genreId === null])>
+                    <option value="">egal</option>
+                    @foreach ($options['genres'] as $id => $genre)
+                        <option value="{{ $id }}">{{ $genre }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="min-w-0">
+                <label for="filter-decade" class="mb-1 block text-xs text-stone-400">Jahrzehnt</label>
+                <select id="filter-decade" wire:model.live="decade" @class([$selectClass, 'border-amber-400 text-amber-200' => $this->filter->decade !== null, 'border-stone-700' => $this->filter->decade === null])>
+                    <option value="">egal</option>
+                    @foreach ($options['decades'] as $decadeOption)
+                        <option value="{{ $decadeOption }}">{{ $decadeOption }}er</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="min-w-0">
+                <label for="filter-maxRuntime" class="mb-1 block text-xs text-stone-400">Laufzeit</label>
+                <select id="filter-maxRuntime" wire:model.live="maxRuntime" @class([$selectClass, 'border-amber-400 text-amber-200' => $this->filter->maxRuntime !== null, 'border-stone-700' => $this->filter->maxRuntime === null])>
+                    <option value="">egal</option>
+                    @foreach ($runtimeLimits as $minutes)
+                        <option value="{{ $minutes }}">bis {{ $minutes }} Min.</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="min-w-0">
+                <label for="filter-maxFsk" class="mb-1 block text-xs text-stone-400">Altersfreigabe</label>
+                <select id="filter-maxFsk" wire:model.live="maxFsk" @class([$selectClass, 'border-amber-400 text-amber-200' => $this->filter->maxFsk !== null, 'border-stone-700' => $this->filter->maxFsk === null])>
+                    <option value="">egal</option>
+                    @foreach ($fskLevels as $fsk)
+                        <option value="{{ $fsk }}">bis FSK {{ $fsk }}</option>
+                    @endforeach
+                </select>
+            </div>
         </div>
 
         @if ($filterIsActive)
             <div class="mb-3 flex items-center justify-between gap-3 text-sm text-stone-500">
                 <p>{{ $movies->count() }} von {{ $totalCount }} · Sortieren geht nur ohne Filter.</p>
-                <button type="button" wire:click="resetFilters" class="shrink-0 text-amber-300 hover:text-amber-200">Filter zurücksetzen</button>
+                <button type="button" wire:click="resetFilters" class="min-h-11 shrink-0 text-amber-300 hover:text-amber-200">Filter zurücksetzen</button>
             </div>
         @endif
     @endif
@@ -78,11 +96,11 @@
                 @php($status = $statuses[$movie->tmdb_id])
                 <li wire:key="item-{{ $movie->tmdb_id }}" @unless ($filterIsActive) wire:sort:item="{{ $movie->tmdb_id }}" @endunless class="flex items-center gap-3 bg-stone-950 py-3">
                     @unless ($filterIsActive)
-                        <button type="button" wire:sort:handle class="cursor-grab touch-none text-stone-600 hover:text-stone-300 active:cursor-grabbing" aria-label="{{ $movie->title }} verschieben">
+                        <button type="button" wire:sort:handle class="-mx-2 flex h-11 w-9 shrink-0 cursor-grab touch-none items-center justify-center text-stone-500 hover:text-stone-300 active:cursor-grabbing" aria-label="{{ $movie->title }} verschieben">
                             <svg class="size-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.5" /><circle cx="15" cy="6" r="1.5" /><circle cx="9" cy="12" r="1.5" /><circle cx="15" cy="12" r="1.5" /><circle cx="9" cy="18" r="1.5" /><circle cx="15" cy="18" r="1.5" /></svg>
                         </button>
                     @endunless
-                    <span class="w-6 shrink-0 text-right text-sm text-stone-600 tabular-nums">{{ $loop->iteration }}</span>
+                    <span class="w-6 shrink-0 text-right text-sm text-stone-500 tabular-nums">{{ $loop->iteration }}</span>
 
                     <a href="{{ route('movie', $movie->tmdb_id) }}" wire:navigate class="flex min-w-0 flex-1 items-center gap-3">
                         <x-poster :path="$movie->poster_path" :alt="$movie->title" size="w92" class="w-12 shrink-0" />
@@ -100,14 +118,14 @@
                                 ])->filter(fn ($part) => $part !== null)->join(' · ') }}
                             </p>
                             @if ($status->lastRating !== null)
-                                <p class="text-sm text-stone-400">ich: <span class="font-semibold text-amber-300">{{ $status->lastRating }}</span><span class="text-stone-600">/10</span></p>
+                                <p class="text-sm text-stone-400">ich: <span class="font-semibold text-amber-300">{{ $status->lastRating }}</span><span class="text-stone-500">/10</span></p>
                             @endif
                         </div>
                     </a>
 
                     <button type="button" wire:click="removeMovie({{ $movie->tmdb_id }})" wire:sort:ignore
                             wire:confirm="„{{ $movie->title }}“ von „{{ $list->name }}“ entfernen?"
-                            class="shrink-0 p-1 text-stone-600 hover:text-red-400" aria-label="{{ $movie->title }} entfernen" title="Entfernen">
+                            class="flex size-11 shrink-0 items-center justify-center text-stone-500 hover:text-red-400" aria-label="{{ $movie->title }} entfernen" title="Entfernen">
                         <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
                     </button>
                 </li>

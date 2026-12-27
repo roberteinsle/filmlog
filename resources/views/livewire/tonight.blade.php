@@ -27,7 +27,7 @@
                         @foreach (['watchlist' => 'Watchlist', 'plex' => 'Plex-Bibliothek'] as $sourceKey => $sourceLabel)
                             <button type="button" role="radio" aria-checked="{{ $source === $sourceKey ? 'true' : 'false' }}" wire:click="chooseSource('{{ $sourceKey }}')"
                                     @class([
-                                        'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm transition',
+                                        'inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm transition sm:min-h-0',
                                         'bg-amber-400 font-medium text-stone-950' => $source === $sourceKey,
                                         'text-stone-300 hover:text-stone-100' => $source !== $sourceKey,
                                     ])>
@@ -47,7 +47,7 @@
                             <div class="flex flex-wrap gap-2">
                                 <x-choice-chip wire:click="chooseAllProviders" :active="$this->selectedProviderIds === []">egal</x-choice-chip>
                                 @foreach ($this->subscriptions as $subscription)
-                                    <x-choice-chip wire:key="provider-{{ $subscription->provider_id }}" wire:click="toggleProvider({{ $subscription->provider_id }})" :active="in_array($subscription->provider_id, $this->selectedProviderIds, true)" class="inline-flex items-center gap-1.5 pl-1.5!">
+                                    <x-choice-chip wire:key="provider-{{ $subscription->provider_id }}" wire:click="toggleProvider({{ $subscription->provider_id }})" :active="in_array($subscription->provider_id, $this->selectedProviderIds, true)" class="gap-1.5 pl-1.5!">
                                         <x-provider-logo :path="$subscription->logo_path" class="rounded-full" />
                                         {{ $subscription->name }}
                                     </x-choice-chip>
@@ -158,7 +158,11 @@
                                 @endif
                             </p>
                             <div class="mt-auto pt-3">
-                                <button type="button" wire:click="nowPlaying({{ $movie->tmdb_id }})" class="w-full rounded-lg bg-amber-400 px-3 py-2 text-sm font-semibold text-stone-950 transition hover:bg-amber-300">Läuft gerade</button>
+                                <button type="button" wire:click="nowPlaying({{ $movie->tmdb_id }})" wire:loading.attr="disabled" wire:target="nowPlaying"
+                                        class="min-h-11 w-full rounded-lg bg-amber-400 px-3 py-2 text-sm font-semibold text-stone-950 transition hover:bg-amber-300 disabled:opacity-60">
+                                    <span wire:loading.remove wire:target="nowPlaying({{ $movie->tmdb_id }})">Läuft gerade</span>
+                                    <span wire:loading wire:target="nowPlaying({{ $movie->tmdb_id }})">Wird eingetragen …</span>
+                                </button>
                             </div>
                         </div>
                     </li>
@@ -166,7 +170,7 @@
             </ul>
 
             <div class="mt-4 text-center">
-                <button type="button" wire:click="otherSuggestions" class="rounded-lg border border-stone-700 px-4 py-2 text-sm text-stone-300 hover:border-stone-500">Andere Vorschläge</button>
+                <button type="button" wire:click="otherSuggestions" class="min-h-11 rounded-lg border border-stone-700 px-4 py-2 text-sm text-stone-300 hover:border-stone-500">Andere Vorschläge</button>
             </div>
         @endif
     </section>
@@ -181,9 +185,9 @@
     @if ($askRemoveFromWatchlist)
         <x-modal title="Von der Watchlist nehmen?" close="keepOnWatchlist">
             <p class="text-sm text-stone-400">Der Film steht noch auf deiner Watchlist.</p>
-            <div class="mt-5 flex justify-end gap-2">
-                <button type="button" wire:click="keepOnWatchlist" class="rounded-lg px-4 py-2 text-sm text-stone-400 hover:text-stone-100">Drauflassen</button>
-                <button type="button" wire:click="removeFromWatchlist" class="rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-stone-950 transition hover:bg-amber-300">Entfernen</button>
+            <div class="mt-5 flex gap-2 sm:justify-end">
+                <button type="button" wire:click="keepOnWatchlist" class="min-h-11 flex-1 rounded-lg px-4 py-2 text-sm text-stone-300 hover:text-stone-100 sm:flex-none">Drauflassen</button>
+                <button type="button" wire:click="removeFromWatchlist" class="min-h-11 flex-1 rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-stone-950 transition hover:bg-amber-300 sm:flex-none">Entfernen</button>
             </div>
         </x-modal>
     @endif

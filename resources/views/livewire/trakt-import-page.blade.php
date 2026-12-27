@@ -44,7 +44,7 @@
                     @error('file') <p class="mt-1 text-sm text-red-400">{{ $message }}</p> @enderror
                 </div>
                 <button type="submit" @disabled($this->isRunning) wire:loading.attr="disabled" wire:target="file,startImport"
-                        class="rounded-lg bg-amber-400 px-4 py-2 font-semibold text-stone-950 transition hover:bg-amber-300 disabled:opacity-50">
+                        class="min-h-11 rounded-lg bg-amber-400 px-4 py-2 font-semibold text-stone-950 transition hover:bg-amber-300 disabled:opacity-50">
                     Importieren
                 </button>
             </form>

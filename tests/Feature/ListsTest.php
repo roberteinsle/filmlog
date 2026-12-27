@@ -34,6 +34,20 @@ test('creating a list opens it', function () {
         ->sort->toBe(8);
 });
 
+test('validation messages are German', function () {
+    MovieList::factory()->create(['name' => 'Klassiker']);
+
+    Livewire::test(Lists::class)
+        ->call('createList')
+        ->assertSee('Name fehlt noch.')
+        ->set('name', 'Klassiker')
+        ->call('createList')
+        ->assertSee('Name ist schon vergeben.')
+        ->set('name', str_repeat('x', 51))
+        ->call('createList')
+        ->assertSee('Name darf höchstens 50 Zeichen lang sein.');
+});
+
 test('list names must be present and unique', function (string $name) {
     MovieList::factory()->create(['name' => 'Klassiker']);
 

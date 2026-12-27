@@ -17,26 +17,26 @@
             @else
                 <ul wire:sort="moveList" class="mb-4 divide-y divide-stone-800 rounded-xl border border-stone-800">
                     @foreach ($ownLists as $list)
-                        <li wire:key="list-{{ $list->id }}" wire:sort:item="{{ $list->id }}" class="flex items-center gap-3 bg-stone-950 px-3 py-3 first:rounded-t-xl last:rounded-b-xl">
-                            <button type="button" wire:sort:handle class="cursor-grab touch-none text-stone-600 hover:text-stone-300 active:cursor-grabbing" aria-label="{{ $list->name }} verschieben">
+                        <li wire:key="list-{{ $list->id }}" wire:sort:item="{{ $list->id }}" class="flex flex-wrap items-center gap-x-3 bg-stone-950 px-3 py-3 first:rounded-t-xl last:rounded-b-xl">
+                            <button type="button" wire:sort:handle class="-mx-2 flex h-11 w-9 shrink-0 cursor-grab touch-none items-center justify-center text-stone-500 hover:text-stone-300 active:cursor-grabbing" aria-label="{{ $list->name }} verschieben">
                                 <svg class="size-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.5" /><circle cx="15" cy="6" r="1.5" /><circle cx="9" cy="12" r="1.5" /><circle cx="15" cy="12" r="1.5" /><circle cx="9" cy="18" r="1.5" /><circle cx="15" cy="18" r="1.5" /></svg>
                             </button>
 
                             @if ($editingId === $list->id)
                                 <form wire:submit="saveList" wire:sort:ignore class="flex min-w-0 flex-1 flex-wrap items-center gap-2">
                                     <input type="text" wire:model="editName" maxlength="50" aria-label="Name der Liste" required
-                                           class="min-w-0 flex-1 rounded-lg border border-stone-700 bg-stone-900 px-3 py-1.5 text-sm outline-none focus:border-amber-400">
-                                    <button type="submit" class="rounded-lg bg-amber-400 px-3 py-1.5 text-sm font-semibold text-stone-950 hover:bg-amber-300">Speichern</button>
-                                    <button type="button" wire:click="cancelEditing" class="px-2 py-1.5 text-sm text-stone-400 hover:text-stone-100">Abbrechen</button>
+                                           class="min-h-11 min-w-0 flex-1 rounded-lg border border-stone-700 bg-stone-900 px-3 py-1.5 text-base outline-none focus:border-amber-400 sm:text-sm">
+                                    <button type="submit" class="min-h-11 rounded-lg bg-amber-400 px-3 py-1.5 text-sm font-semibold text-stone-950 hover:bg-amber-300">Speichern</button>
+                                    <button type="button" wire:click="cancelEditing" class="min-h-11 px-2 py-1.5 text-sm text-stone-400 hover:text-stone-100">Abbrechen</button>
                                     @error('editName') <p class="w-full text-sm text-red-400">{{ $message }}</p> @enderror
                                 </form>
                             @else
                                 <x-list-card :list="$list" />
-                                <div class="flex shrink-0 flex-col items-end gap-1 text-xs sm:flex-row sm:gap-3" wire:sort:ignore>
-                                    <button type="button" wire:click="startEditing({{ $list->id }})" class="text-stone-500 hover:text-stone-200">Umbenennen</button>
+                                <div class="-mb-2 flex w-full justify-end text-sm sm:-my-2 sm:w-auto sm:shrink-0" wire:sort:ignore>
+                                    <button type="button" wire:click="startEditing({{ $list->id }})" class="min-h-11 pl-4 text-stone-400 hover:text-stone-200">Umbenennen</button>
                                     <button type="button" wire:click="deleteList({{ $list->id }})"
                                             wire:confirm="Liste „{{ $list->name }}“ löschen? Die Filme selbst und ihre Sichtungen bleiben erhalten."
-                                            class="text-stone-500 hover:text-red-400">Löschen</button>
+                                            class="min-h-11 pl-4 text-red-400/90 hover:text-red-300">Löschen</button>
                                 </div>
                             @endif
                         </li>
@@ -44,13 +44,14 @@
                 </ul>
             @endif
 
-            <form wire:submit="createList" class="flex items-start gap-2">
+            <form wire:submit="createList" class="flex flex-wrap items-end gap-2">
                 <div class="min-w-0 flex-1">
-                    <input type="text" wire:model="name" maxlength="50" placeholder="Neue Liste" aria-label="Name der neuen Liste"
-                           class="w-full rounded-lg border border-stone-700 bg-stone-900 px-3 py-2 text-sm outline-none placeholder:text-stone-600 focus:border-amber-400">
-                    @error('name') <p class="mt-1 text-sm text-red-400">{{ $message }}</p> @enderror
+                    <label for="new-list-name" class="mb-1.5 block text-sm font-medium text-stone-300">Neue Liste</label>
+                    <input id="new-list-name" type="text" wire:model="name" maxlength="50" placeholder="z. B. Klassiker nachholen"
+                           class="min-h-11 w-full rounded-lg border border-stone-700 bg-stone-900 px-3 py-2 text-base outline-none placeholder:text-stone-500 focus:border-amber-400 sm:text-sm">
                 </div>
-                <button type="submit" class="rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-stone-950 hover:bg-amber-300">Anlegen</button>
+                <button type="submit" class="min-h-11 rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-stone-950 hover:bg-amber-300">Anlegen</button>
+                @error('name') <p class="w-full text-sm text-red-400">{{ $message }}</p> @enderror
             </form>
         </section>
     </div>

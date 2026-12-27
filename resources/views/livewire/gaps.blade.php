@@ -11,7 +11,7 @@
                 <span>Filmreihen werden geladen … noch {{ $pendingCollections }}.</span>
             @else
                 <span>{{ $pendingCollections }} {{ $pendingCollections === 1 ? 'Filmreihe ist' : 'Filmreihen sind' }} noch nicht geladen (passiert sonst nachts).</span>
-                <button type="button" wire:click="loadCollections" class="text-amber-300 hover:text-amber-200">Jetzt laden</button>
+                <button type="button" wire:click="loadCollections" class="min-h-11 text-amber-300 hover:text-amber-200">Jetzt laden</button>
             @endif
         </div>
     @endif
@@ -32,7 +32,7 @@
                                 <a href="{{ route('movie', $part['id']) }}" wire:navigate class="group block">
                                     <x-poster :path="$part['poster_path']" :alt="$part['title']" size="w154" class="w-20" />
                                     <span class="mt-1 line-clamp-2 text-xs text-stone-400 group-hover:text-amber-300">{{ $part['title'] }}</span>
-                                    <span class="text-xs text-stone-600">{{ substr((string) $part['release_date'], 0, 4) }}</span>
+                                    <span class="text-xs text-stone-500">{{ substr((string) $part['release_date'], 0, 4) }}</span>
                                 </a>
                             </li>
                         @endforeach

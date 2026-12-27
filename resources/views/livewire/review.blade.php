@@ -1,6 +1,6 @@
 @php
     $stats = $this->stats;
-    $chipClass = 'rounded-full border px-3 py-1 text-sm transition';
+    $chipClass = 'inline-flex min-h-11 items-center rounded-full border px-3.5 py-1 text-sm transition sm:min-h-0';
     $formatRating = fn (?float $rating): string => $rating !== null ? number_format($rating, 1, ',', '') : '–';
 @endphp
 
@@ -36,7 +36,7 @@
                     <button type="button" wire:key="month-{{ $monthNumber }}" wire:click="chooseMonth({{ $monthNumber }})" @disabled($monthViewings === 0)
                             aria-pressed="{{ $monthNumber === $this->selectedMonth ? 'true' : 'false' }}"
                             @class([
-                                'flex flex-col items-center rounded-lg border px-1 py-1.5 text-xs transition disabled:opacity-40',
+                                'flex min-h-11 flex-col items-center rounded-lg border px-1 py-1.5 text-xs transition disabled:opacity-40',
                                 'border-amber-400 bg-amber-400/15 text-amber-200' => $monthNumber === $this->selectedMonth,
                                 'border-stone-800 text-stone-400 enabled:hover:border-stone-600' => $monthNumber !== $this->selectedMonth,
                             ])>
@@ -105,7 +105,7 @@
                                         <span class="shrink-0 text-amber-300 tabular-nums">Ø {{ $formatRating($director['average_rating']) }}</span>
                                     </li>
                                 @empty
-                                    <li class="text-xs text-stone-600">ab 2 bewerteten Filmen</li>
+                                    <li class="text-xs text-stone-500">ab 2 bewerteten Filmen</li>
                                 @endforelse
                             </ol>
                         </div>

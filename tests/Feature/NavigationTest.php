@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
 
 test('every screen renders for a logged-in user', function (string $routeName, string $heading) {
     Queue::fake();
@@ -18,6 +19,23 @@ test('every screen renders for a logged-in user', function (string $routeName, s
     ['review', 'Rückblick'],
     ['settings', 'Einstellungen'],
 ]);
+
+test('the tab bar has five entries and the menu holds the rest', function () {
+    Queue::fake();
+    actingAsLoggedInUser();
+
+    $html = $this->get(route('charts'))->assertOk()->getContent();
+    $tabBar = Str::of($html)->afterLast('aria-label="Hauptnavigation"')->before('</nav>');
+    $menu = Str::of($html)->after('id="mobile-menu"')->before('</form>');
+
+    expect($tabBar->substrCount('<a '))->toBe(5)
+        ->and($tabBar->contains('Kinocharts'))->toBeFalse()
+        ->and($tabBar->contains('aria-current'))->toBeFalse()
+        ->and($menu->contains('Kinocharts'))->toBeTrue()
+        ->and($menu->contains('Einstellungen'))->toBeTrue()
+        ->and($menu->contains('Abmelden'))->toBeTrue()
+        ->and($menu->substrCount('aria-current="page"'))->toBe(1);
+});
 
 test('the header shows the short commit and its date', function () {
     config([

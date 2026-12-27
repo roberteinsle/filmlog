@@ -1,4 +1,4 @@
-<div class="space-y-6">
+<div class="space-y-6 pb-16 md:pb-0">
     <div class="space-y-3">
         <x-status-banner :status="$status">
             @if ($status->state === \App\Services\WatchState::Seen)
@@ -22,9 +22,9 @@
                                         <p class="italic opacity-80">„{{ $viewing->note }}“</p>
                                     @endif
                                 </div>
-                                <div class="flex shrink-0 gap-3 text-xs">
-                                    <button type="button" wire:click="editViewing({{ $viewing->id }})" class="opacity-70 hover:opacity-100">Bearbeiten</button>
-                                    <button type="button" wire:click="deleteViewing({{ $viewing->id }})" wire:confirm="Sichtung vom {{ $watchedAt->format('d.m.Y') }} löschen?" class="opacity-70 hover:text-red-300 hover:opacity-100">Löschen</button>
+                                <div class="-my-2 flex shrink-0 flex-col items-end text-sm sm:flex-row">
+                                    <button type="button" wire:click="editViewing({{ $viewing->id }})" class="min-h-11 pl-3 opacity-80 hover:opacity-100">Bearbeiten</button>
+                                    <button type="button" wire:click="deleteViewing({{ $viewing->id }})" wire:confirm="Sichtung vom {{ $watchedAt->format('d.m.Y') }} löschen?" class="min-h-11 pl-3 text-red-300 hover:text-red-200">Löschen</button>
                                 </div>
                             </li>
                         @endforeach
@@ -34,9 +34,10 @@
         </x-status-banner>
 
         @if ($movie)
-            <div class="flex justify-end gap-2">
+            {{-- Am Handy fest über der Tableiste (Höhe h-16), damit der Hauptknopf in Daumennähe liegt. --}}
+            <div class="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 flex gap-2 border-t border-stone-800 bg-stone-950/95 px-4 py-2.5 backdrop-blur md:static md:justify-end md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
                 <livewire:add-to-list :tmdb-id="$tmdbId" :key="'add-to-list-'.$tmdbId" />
-                <button type="button" wire:click="openViewingDialog" class="inline-flex items-center gap-2 rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-stone-950 transition hover:bg-amber-300">
+                <button type="button" wire:click="openViewingDialog" class="inline-flex min-h-11 flex-1 md:flex-none items-center justify-center gap-2 rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-stone-950 transition hover:bg-amber-300">
                     <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg>
                     {{ $status->state === \App\Services\WatchState::Seen ? 'Wieder gesehen' : 'Gesehen' }}
                 </button>
@@ -53,9 +54,9 @@
     @if ($askRemoveFromWatchlist)
         <x-modal title="Von der Watchlist nehmen?" close="keepOnWatchlist">
             <p class="text-sm text-stone-400">Die Sichtung ist gespeichert. Der Film steht noch auf deiner Watchlist.</p>
-            <div class="mt-5 flex justify-end gap-2">
-                <button type="button" wire:click="keepOnWatchlist" class="rounded-lg px-4 py-2 text-sm text-stone-400 hover:text-stone-100">Drauflassen</button>
-                <button type="button" wire:click="removeFromWatchlist" class="rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-stone-950 transition hover:bg-amber-300">Entfernen</button>
+            <div class="mt-5 flex gap-2 sm:justify-end">
+                <button type="button" wire:click="keepOnWatchlist" class="min-h-11 flex-1 rounded-lg px-4 py-2 text-sm text-stone-300 hover:text-stone-100 sm:flex-none">Drauflassen</button>
+                <button type="button" wire:click="removeFromWatchlist" class="min-h-11 flex-1 rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-stone-950 transition hover:bg-amber-300 sm:flex-none">Entfernen</button>
             </div>
         </x-modal>
     @endif
@@ -95,7 +96,7 @@
                     @if ($details->voteAverage !== null && $details->voteCount > 0)
                         <div class="rounded-md bg-stone-800 px-2.5 py-1">
                             <dt class="sr-only">TMDB-Bewertung</dt>
-                            <dd>TMDB {{ number_format($details->voteAverage, 1, ',', '') }} <span class="text-stone-500">({{ number_format($details->voteCount, 0, ',', '.') }} Stimmen)</span></dd>
+                            <dd>TMDB {{ number_format($details->voteAverage, 1, ',', '') }} <span class="text-stone-400">({{ number_format($details->voteCount, 0, ',', '.') }} Stimmen)</span></dd>
                         </div>
                     @endif
                     @foreach ($details->genres as $genre)
@@ -111,7 +112,7 @@
 
                 @if ($details->trailerKey)
                     <a href="https://www.youtube.com/watch?v={{ $details->trailerKey }}" target="_blank" rel="noopener noreferrer"
-                       class="inline-flex items-center gap-2 rounded-lg border border-stone-700 px-3 py-1.5 text-sm text-stone-200 transition hover:border-stone-500">
+                       class="inline-flex items-center gap-2 min-h-11 rounded-lg border border-stone-700 px-3 py-1.5 text-sm text-stone-200 transition hover:border-stone-500">
                         <svg class="size-4 text-red-500" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1c.4-1.6.5-4.8.5-4.8s0-3.2-.5-4.8zM9.75 15.02V8.98L15.5 12l-5.75 3.02z" /></svg>
                         Trailer auf YouTube
                     </a>
@@ -143,7 +144,7 @@
                     @if ($plexIsConfigured)
                         <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
                             <button type="button" wire:click="syncWithPlex" wire:loading.attr="disabled" wire:target="syncWithPlex"
-                                    class="inline-flex items-center gap-1.5 text-stone-500 transition hover:text-stone-200 disabled:opacity-50">
+                                    class="inline-flex min-h-11 items-center gap-1.5 text-sm text-stone-400 transition hover:text-stone-200 disabled:opacity-50">
                                 <svg class="size-3.5" wire:loading.class="animate-spin" wire:target="syncWithPlex" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6" /></svg>
                                 Mit Plex abgleichen
                             </button>
@@ -222,7 +223,7 @@
                                     <x-status-dot :status="$collectionStatuses[$part['id']]" class="mt-1" />
                                     <span @class(['line-clamp-2 text-xs', 'text-amber-300' => $isCurrent, 'text-stone-300 group-hover:text-amber-300' => ! $isCurrent])>{{ $part['title'] }}</span>
                                 </span>
-                                <span class="ml-4 text-xs text-stone-600">{{ $part['release_date'] ? substr($part['release_date'], 0, 4) : 'angekündigt' }}</span>
+                                <span class="ml-4 text-xs text-stone-500">{{ $part['release_date'] ? substr($part['release_date'], 0, 4) : 'angekündigt' }}</span>
                             </a>
                         </li>
                     @endforeach
@@ -230,7 +231,7 @@
             </section>
         @endif
 
-        <p class="text-xs text-stone-600">Filmdaten und Bilder: TMDB. Dieses Produkt verwendet die TMDB-API, ist aber nicht von TMDB unterstützt oder zertifiziert.</p>
+        <p class="text-xs text-stone-500">Filmdaten und Bilder: TMDB. Dieses Produkt verwendet die TMDB-API, ist aber nicht von TMDB unterstützt oder zertifiziert.</p>
     @elseif ($movie)
         <h1 class="text-2xl font-semibold tracking-tight">{{ $movie->title }} @if ($movie->year)<span class="font-normal text-stone-500">({{ $movie->year }})</span>@endif</h1>
     @endif

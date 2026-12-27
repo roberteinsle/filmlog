@@ -54,6 +54,11 @@
             "inLanguage": "de",
             "url": "https://filmlog.einsle.com/",
             "image": "https://filmlog.einsle.com/assets/og.png",
+            "screenshot": [
+                "https://filmlog.einsle.com/assets/app-tonight.webp",
+                "https://filmlog.einsle.com/assets/app-film.webp",
+                "https://filmlog.einsle.com/assets/app-diary.webp"
+            ],
             "featureList": [
                 "Seen, watchlist and never seen status for every film",
                 "Viewings with date, rating from 1 to 10, companions and note",
@@ -186,7 +191,7 @@
                 <img src="assets/hero-cinema.webp" width="2560" height="1440" fetchpriority="high" alt="A dark cinema with empty seats. The screen shows a film in Filmlog with the green banner: seen, your rating is 8.">
             </picture>
             <div class="container hero-content">
-                <p class="eyebrow caption-4"><span class="dot" aria-hidden="true"></span>Open source · self hosted · no telemetry</p>
+                <p class="eyebrow caption-4"><span class="dot" aria-hidden="true"></span>Free and open source · self hosted · German interface</p>
                 <h1 class="heading-1">Your film diary,<br>on your own server</h1>
                 <p class="lead">Filmlog remembers what you watched, how you rated it and what is next on your watchlist. Before every movie night it answers one question: have I seen this already?</p>
                 <div class="hero-actions">
@@ -204,6 +209,30 @@
                 </dl>
             </div>
         </header>
+
+        <section id="screens" aria-labelledby="screens-title">
+            <div class="container">
+                <div class="section-head reveal">
+                    <span class="kicker caption-3">The app</span>
+                    <h2 class="heading-3" id="screens-title">See it before you install it</h2>
+                    <p class="body-3">Real screens from the app on a phone, filled with made up films. The interface is German.</p>
+                </div>
+                <div class="shots" role="group" aria-label="Screens of the app" tabindex="0">
+                    <figure class="shot reveal">
+                        <img src="assets/app-tonight.webp" width="780" height="1560" loading="lazy" decoding="async" alt="The page Heute Abend on a phone: suggested films with runtime, age rating and streaming service, each with the button Läuft gerade.">
+                        <figcaption><h3 class="title-2">Three picks for tonight</h3><p class="body-6 muted">Unseen films that fit your evening. One tap on “Läuft gerade” logs the film.</p></figcaption>
+                    </figure>
+                    <figure class="shot reveal">
+                        <img src="assets/app-film.webp" width="780" height="1560" loading="lazy" decoding="async" alt="A film page on a phone with the green banner: seen on 26 December 2026, your rating is 8. The button Wieder gesehen sits above the tab bar.">
+                        <figcaption><h3 class="title-2">Have I seen this?</h3><p class="body-6 muted">The banner answers first. Logging a viewing is always within reach of your thumb.</p></figcaption>
+                    </figure>
+                    <figure class="shot reveal">
+                        <img src="assets/app-diary.webp" width="780" height="1560" loading="lazy" decoding="async" alt="The diary on a phone: films by date with rating, companions and notes.">
+                        <figcaption><h3 class="title-2">Your diary</h3><p class="body-6 muted">Every viewing with date, rating, companions and a note.</p></figcaption>
+                    </figure>
+                </div>
+            </div>
+        </section>
 
         <section id="status" aria-labelledby="status-title">
             <div class="container">

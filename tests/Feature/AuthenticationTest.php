@@ -212,3 +212,15 @@ test('the login mail contains the link and its validity', function () {
     expect($html)->toContain('https://filmlog.test/anmelden/link/abc')
         ->toContain('15 Minuten gültig');
 });
+
+test('the login mail uses the app colors, German texts and no images', function () {
+    $mail = new LoginLinkMail(url: 'https://filmlog.test/anmelden/link/abc', validMinutes: 15);
+
+    expect($mail->render())->toContain('background-color: #ffb900')
+        ->toContain('Alle Rechte vorbehalten.')
+        ->not->toContain('All rights reserved')
+        ->not->toContain('<img');
+
+    $mail->assertSeeInText('kopiere diesen Link in den Browser: https://filmlog.test/anmelden/link/abc');
+    $mail->assertDontSeeInText('](');
+});

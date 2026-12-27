@@ -10,6 +10,6 @@ Bei Filmlog anmelden
 Du hast keinen Login angefordert? Dann kannst du diese Mail einfach ignorieren.
 
 <x-mail::subcopy>
-Falls der Button nicht funktioniert, kopiere diesen Link in den Browser: [{{ $url }}]({{ $url }})
+Falls der Button nicht funktioniert, kopiere diesen Link in den Browser: <a href="{{ $url }}">{{ $url }}</a>
 </x-mail::subcopy>
 </x-mail::message>

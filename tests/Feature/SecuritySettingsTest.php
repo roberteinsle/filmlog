@@ -40,7 +40,7 @@ test('passkeys are listed', function () {
 test('a passkey can be deleted', function () {
     $passkey = createPasskey($this->user);
 
-    Livewire::test(SecuritySettings::class)->call('deletePasskey', $passkey->id);
+    Livewire::test(SecuritySettings::class)->call('deletePasskey', $passkey->id)->assertDispatched('notify', message: 'Passkey gelöscht.');
 
     expect(Passkey::count())->toBe(0);
 });
@@ -62,6 +62,7 @@ test('the authenticator app is set up after confirming a code', function () {
     $component->assertSee(trim(chunk_split($secret, 4, ' ')))
         ->set('setupCode', app(Google2FA::class)->getCurrentOtp($secret))
         ->call('confirmTwoFactorSetup')
+        ->assertDispatched('notify', message: 'Authenticator-App eingerichtet.')
         ->assertHasNoErrors();
 
     $user = $this->user->fresh();
@@ -86,7 +87,7 @@ test('a wrong setup code does not enable the authenticator app', function () {
 test('the authenticator app can be removed', function () {
     app(TwoFactorAuthentication::class)->enable($this->user, app(TwoFactorAuthentication::class)->generateSecret());
 
-    Livewire::test(SecuritySettings::class)->call('disableTwoFactor');
+    Livewire::test(SecuritySettings::class)->call('disableTwoFactor')->assertDispatched('notify', message: 'Authenticator-App entfernt.');
 
     expect($this->user->fresh()->hasTwoFactorEnabled())->toBeFalse();
 });

@@ -66,6 +66,7 @@ class Settings extends Component
 
         $this->reset('name', 'maxFsk');
         unset($this->companions);
+        $this->dispatch('notify', message: 'Begleitung hinzugefügt.');
     }
 
     public function startEditing(int $companionId): void
@@ -94,6 +95,7 @@ class Settings extends Component
 
         $this->cancelEditing();
         unset($this->companions);
+        $this->dispatch('notify', message: 'Begleitung gespeichert.');
     }
 
     public function cancelEditing(): void
@@ -111,6 +113,7 @@ class Settings extends Component
         }
 
         unset($this->companions);
+        $this->dispatch('notify', message: 'Begleitung gelöscht.');
     }
 
     /**

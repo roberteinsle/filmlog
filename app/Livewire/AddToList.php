@@ -111,6 +111,7 @@ class AddToList extends Component
         $this->newListName = '';
         unset($this->lists);
         $this->membershipChanged();
+        $this->dispatch('notify', message: 'Liste mit Film angelegt.');
     }
 
     public function render(): View

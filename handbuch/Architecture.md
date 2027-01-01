@@ -30,7 +30,7 @@ The UI is German and mobile first.
 
 ### How modules connect
 
-Modules never reach into each other directly. External services are registered in the service container (`AppServiceProvider`), domain logic lives in actions, components talk through Livewire events (for example `list-membership-changed`), and background work goes through the queue and the scheduler. A new feature plugs into these registries.
+Modules never reach into each other directly. External services are registered in the service container (`AppServiceProvider`), domain logic lives in actions, components talk through Livewire events (for example `list-membership-changed`, or `notify` with a `message` for the short confirmation shown by `components/toast.blade.php` in the app layout), and background work goes through the queue and the scheduler. A new feature plugs into these registries.
 
 ## Data model
 

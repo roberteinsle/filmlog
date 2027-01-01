@@ -99,6 +99,7 @@ class Diary extends Component
 
         $this->form->update();
         $this->closeViewingDialog();
+        $this->dispatch('notify', message: 'Änderungen gespeichert.');
     }
 
     public function closeViewingDialog(): void
@@ -110,6 +111,7 @@ class Diary extends Component
     public function deleteViewing(int $viewingId): void
     {
         Viewing::findOrFail($viewingId)->delete();
+        $this->dispatch('notify', message: 'Sichtung gelöscht.');
     }
 
     /**

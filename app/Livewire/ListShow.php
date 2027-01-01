@@ -123,6 +123,7 @@ class ListShow extends Component
     {
         $this->list->removeMovie($tmdbId);
         unset($this->movies, $this->statuses, $this->filterOptions);
+        $this->dispatch('notify', message: 'Film von der Liste entfernt.');
     }
 
     public function resetFilters(): void

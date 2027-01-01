@@ -100,6 +100,8 @@
             </div>
         </nav>
 
+        <x-toast />
+
         @livewireScripts
     </body>
 </html>

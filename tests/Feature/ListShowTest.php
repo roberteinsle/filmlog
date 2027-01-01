@@ -76,6 +76,7 @@ test('a movie can be removed from the list', function () {
 
     Livewire::test(ListShow::class, ['list' => $list])
         ->call('removeMovie', $movie->tmdb_id)
+        ->assertDispatched('notify', message: 'Film von der Liste entfernt.')
         ->assertDontSee('Heat');
 
     expect($list->movies()->count())->toBe(0)

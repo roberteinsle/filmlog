@@ -50,6 +50,7 @@ class Lists extends Component
             'sort' => (int) MovieList::query()->max('sort') + 1,
         ]);
 
+        $this->dispatch('notify', message: 'Liste angelegt.');
         $this->redirectRoute('lists.show', $list, navigate: true);
     }
 
@@ -74,6 +75,7 @@ class Lists extends Component
 
         $this->cancelEditing();
         unset($this->lists);
+        $this->dispatch('notify', message: 'Liste umbenannt.');
     }
 
     public function cancelEditing(): void
@@ -91,6 +93,7 @@ class Lists extends Component
         }
 
         unset($this->lists);
+        $this->dispatch('notify', message: 'Liste gelöscht.');
     }
 
     /**

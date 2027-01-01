@@ -18,6 +18,10 @@ Every film carries one of three states. They appear as a coloured banner on the 
 
 On the film page the banner of a seen film can be expanded. It lists every viewing with date, rating, companions, note and source (manual, Trakt or Plex), and each viewing can be edited or deleted right there.
 
+## Confirmations
+
+After saving or deleting, a short message such as "Sichtung gespeichert." appears at the top of the screen and disappears by itself after four seconds. It never blocks taps. Errors do not use it; they stay next to the field or action they belong to.
+
 ## Search (Suche)
 
 Type at least two characters. Results come live from TMDB in German, each with its status dot. Every result has a **+** button to put the film on any list without opening it.

@@ -38,6 +38,7 @@ test('saving logs a viewing with rating, companions and note', function () {
         ->set('form.companionIds', [(string) $sam->id, (string) $family->id])
         ->set('form.note', '  Immer noch großartig.  ')
         ->call('saveViewing')
+        ->assertDispatched('notify', message: 'Sichtung gespeichert.')
         ->assertHasNoErrors()
         ->assertSet('showViewingDialog', false)
         ->assertSee('Gesehen am 26.10.2026, deine Bewertung: 9');
@@ -80,6 +81,7 @@ test('invalid input is rejected', function (string $field, mixed $value) {
         ->set($field, $value)
         ->call('saveViewing')
         ->assertHasErrors()
+        ->assertNotDispatched('notify')
         ->assertSet('showViewingDialog', true);
 
     expect(Viewing::count())->toBe(0);
@@ -99,9 +101,12 @@ test('a movie on the watchlist triggers the removal question', function () {
     Livewire::test(MovieShow::class, ['tmdbId' => 603])
         ->call('openViewingDialog')
         ->call('saveViewing')
+        ->assertNotDispatched('notify')
+        ->assertSee('Die Sichtung ist gespeichert.')
         ->assertSet('askRemoveFromWatchlist', true)
         ->assertSee('Von der Watchlist nehmen?')
         ->call('removeFromWatchlist')
+        ->assertDispatched('notify', message: 'Von der Watchlist entfernt.')
         ->assertSet('askRemoveFromWatchlist', false)
         ->assertDontSee('steht außerdem auf der Watchlist');
 

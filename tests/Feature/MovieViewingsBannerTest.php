@@ -36,6 +36,7 @@ test('a viewing can be edited from the banner', function () {
         ->assertSee('Sichtung vom 16.10.2026 bearbeiten')
         ->set('form.rating', 9)
         ->call('saveViewing')
+        ->assertDispatched('notify', message: 'Änderungen gespeichert.')
         ->assertHasNoErrors()
         ->assertSet('showViewingDialog', false)
         ->assertSet('askRemoveFromWatchlist', false)
@@ -50,6 +51,7 @@ test('a viewing can be deleted from the banner', function () {
 
     Livewire::test(MovieShow::class, ['tmdbId' => 603])
         ->call('deleteViewing', $viewing->id)
+        ->assertDispatched('notify', message: 'Sichtung gelöscht.')
         ->assertSee('Nie gesehen');
 
     expect(Viewing::count())->toBe(0);

@@ -168,6 +168,7 @@ test('now playing logs a viewing for today with the chosen companions and opens 
 
     $component->set('form.rating', 8)
         ->call('saveViewing')
+        ->assertDispatched('notify', message: 'Sichtung gespeichert.')
         ->assertHasNoErrors()
         ->assertSet('showViewingDialog', false)
         ->assertSet('askRemoveFromWatchlist', true)

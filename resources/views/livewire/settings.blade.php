@@ -14,15 +14,21 @@
                         </button>
 
                         @if ($editingId === $companion->id)
-                            <form wire:submit="saveCompanion" wire:sort:ignore class="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-                                <input type="text" wire:model="editName" maxlength="50" aria-label="Name" required
-                                       class="min-h-11 min-w-0 flex-1 rounded-lg border border-stone-700 bg-stone-900 px-3 py-1.5 text-base outline-none focus:border-amber-400 sm:text-sm">
-                                <select wire:model="editMaxFsk" aria-label="max. FSK" class="min-h-11 rounded-lg border border-stone-700 bg-stone-900 px-2 py-1.5 text-base outline-none focus:border-amber-400 sm:text-sm">
-                                    <option value="">ohne FSK-Grenze</option>
-                                    @foreach ($fskLevels as $fsk)
-                                        <option value="{{ $fsk }}">bis FSK {{ $fsk }}</option>
-                                    @endforeach
-                                </select>
+                            <form wire:submit="saveCompanion" wire:sort:ignore class="flex min-w-0 flex-1 flex-wrap items-end gap-2">
+                                <div class="min-w-40 flex-1">
+                                    <label for="edit-companion-name" class="mb-1.5 block text-sm font-medium text-stone-300">Name</label>
+                                    <input id="edit-companion-name" type="text" wire:model="editName" maxlength="50" required
+                                           class="min-h-11 w-full rounded-lg border border-stone-700 bg-stone-900 px-3 py-1.5 text-base outline-none focus:border-amber-400 sm:text-sm">
+                                </div>
+                                <div>
+                                    <label for="edit-companion-fsk" class="mb-1.5 block text-sm font-medium text-stone-300">max. FSK</label>
+                                    <select id="edit-companion-fsk" wire:model="editMaxFsk" class="min-h-11 rounded-lg border border-stone-700 bg-stone-900 px-2 py-1.5 text-base outline-none focus:border-amber-400 sm:text-sm">
+                                        <option value="">ohne FSK-Grenze</option>
+                                        @foreach ($fskLevels as $fsk)
+                                            <option value="{{ $fsk }}">bis FSK {{ $fsk }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
                                 <button type="submit" class="min-h-11 rounded-lg bg-amber-400 px-3 py-1.5 text-sm font-semibold text-stone-950 hover:bg-amber-300">Speichern</button>
                                 <button type="button" wire:click="cancelEditing" class="min-h-11 px-2 py-1.5 text-sm text-stone-400 hover:text-stone-100">Abbrechen</button>
                                 @error('editName') <p class="w-full text-sm text-red-400">{{ $message }}</p> @enderror

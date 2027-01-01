@@ -26,6 +26,7 @@ test('creating a list opens it', function () {
     Livewire::test(Lists::class)
         ->set('name', ' Klassiker nachholen ')
         ->call('createList')
+        ->assertDispatched('notify', message: 'Liste angelegt.')
         ->assertHasNoErrors()
         ->assertRedirect(route('lists.show', MovieList::firstWhere('name', 'Klassiker nachholen')));
 
@@ -63,8 +64,10 @@ test('a list can be renamed', function () {
     Livewire::test(Lists::class)
         ->call('startEditing', $list->id)
         ->assertSet('editName', 'Klasiker')
+        ->assertSeeHtml('<label for="edit-list-name"')
         ->set('editName', 'Klassiker')
         ->call('saveList')
+        ->assertDispatched('notify', message: 'Liste umbenannt.')
         ->assertHasNoErrors()
         ->assertSet('editingId', null);
 
@@ -77,7 +80,7 @@ test('deleting a list keeps its movies and viewings', function () {
     Viewing::factory()->for($movie)->create();
     $list->addMovie($movie->tmdb_id);
 
-    Livewire::test(Lists::class)->call('deleteList', $list->id);
+    Livewire::test(Lists::class)->call('deleteList', $list->id)->assertDispatched('notify', message: 'Liste gelöscht.');
 
     expect(MovieList::find($list->id))->toBeNull()
         ->and(Movie::find($movie->tmdb_id))->not->toBeNull()

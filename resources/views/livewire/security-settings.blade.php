@@ -10,6 +10,7 @@
                     await window.Passkeys.register({ name: this.passkeyName.trim() || 'Passkey' });
                     this.passkeyName = '';
                     $wire.$refresh();
+                    this.$dispatch('notify', { message: 'Passkey gespeichert.' });
                 } catch (error) {
                     if (! (error instanceof window.PasskeyErrors.UserCancelledError)) {
                         this.passkeyError = error instanceof window.PasskeyErrors.PasskeyExistsError

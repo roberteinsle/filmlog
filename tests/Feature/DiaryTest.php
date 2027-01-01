@@ -79,6 +79,7 @@ test('a viewing can be edited', function () {
         ->set('form.companionIds', [(string) $sam->id])
         ->set('form.note', 'Beim zweiten Mal besser.')
         ->call('updateViewing')
+        ->assertDispatched('notify', message: 'Änderungen gespeichert.')
         ->assertHasNoErrors()
         ->assertSet('showViewingDialog', false)
         ->assertSee('mit Sam');
@@ -120,6 +121,7 @@ test('a viewing can be deleted', function () {
 
     Livewire::test(Diary::class)
         ->call('deleteViewing', $viewing->id)
+        ->assertDispatched('notify', message: 'Sichtung gelöscht.')
         ->assertDontSee('Heat');
 
     expect(Viewing::count())->toBe(0)

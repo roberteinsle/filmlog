@@ -95,16 +95,19 @@ class MovieShow extends Component
     {
         $this->ownViewing($viewingId)->delete();
         unset($this->viewings);
+        $this->dispatch('notify', message: 'Sichtung gelöscht.');
     }
 
     /**
      * Speichert eine neue Sichtung oder die bearbeitete aus dem Banner.
+     * Folgt die Watchlist-Frage, bestätigt schon ihr Text das Speichern; dann kommt keine eigene Meldung.
      */
     public function saveViewing(MovieStatusResolver $statuses): void
     {
         if ($this->form->viewing !== null) {
             $this->form->update();
             $this->closeViewingDialog();
+            $this->dispatch('notify', message: 'Änderungen gespeichert.');
 
             return;
         }
@@ -114,12 +117,17 @@ class MovieShow extends Component
         $this->form->store($this->tmdbId);
         $this->closeViewingDialog();
         $this->askRemoveFromWatchlist = $statuses->for($this->tmdbId)->onWatchlist;
+
+        if (! $this->askRemoveFromWatchlist) {
+            $this->dispatch('notify', message: 'Sichtung gespeichert.');
+        }
     }
 
     public function removeFromWatchlist(): void
     {
         MovieList::watchlist()->movies()->detach($this->tmdbId);
         $this->askRemoveFromWatchlist = false;
+        $this->dispatch('notify', message: 'Von der Watchlist entfernt.');
     }
 
     public function keepOnWatchlist(): void

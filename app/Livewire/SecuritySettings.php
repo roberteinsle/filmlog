@@ -54,6 +54,7 @@ class SecuritySettings extends Component
         $deletePasskey($this->user(), $passkey);
 
         unset($this->passkeys);
+        $this->dispatch('notify', message: 'Passkey gelöscht.');
     }
 
     public function startTwoFactorSetup(TwoFactorAuthentication $twoFactor): void
@@ -88,6 +89,7 @@ class SecuritySettings extends Component
 
         session()->forget(self::PENDING_SECRET_KEY);
         $this->reset('setupCode');
+        $this->dispatch('notify', message: 'Authenticator-App eingerichtet.');
     }
 
     public function regenerateRecoveryCodes(TwoFactorAuthentication $twoFactor): void
@@ -110,6 +112,7 @@ class SecuritySettings extends Component
 
         $twoFactor->disable($this->user());
         $this->reset('recoveryCodes');
+        $this->dispatch('notify', message: 'Authenticator-App entfernt.');
     }
 
     public function render(TwoFactorAuthentication $twoFactor): View

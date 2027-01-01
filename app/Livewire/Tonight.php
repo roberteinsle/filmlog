@@ -293,6 +293,7 @@ class Tonight extends Component
     {
         if ($this->form->viewing !== null) {
             $this->form->update();
+            $this->dispatch('notify', message: 'Sichtung gespeichert.');
         }
 
         $this->closeViewingDialog();
@@ -312,6 +313,7 @@ class Tonight extends Component
     {
         if ($this->nowPlayingTmdbId !== null) {
             MovieList::watchlist()->removeMovie($this->nowPlayingTmdbId);
+            $this->dispatch('notify', message: 'Von der Watchlist entfernt.');
         }
 
         $this->keepOnWatchlist();

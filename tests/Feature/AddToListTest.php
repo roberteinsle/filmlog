@@ -64,6 +64,7 @@ test('a new list can be created with the movie on it', function () {
         ->call('openDialog')
         ->set('newListName', 'Cyberpunk')
         ->call('createList')
+        ->assertDispatched('notify', message: 'Liste mit Film angelegt.')
         ->assertHasNoErrors()
         ->assertSet('newListName', '')
         ->assertSee('Cyberpunk')

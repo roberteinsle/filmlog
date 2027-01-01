@@ -35,6 +35,7 @@ test('a companion can be added at the end', function () {
         ->set('name', ' Familie ')
         ->set('maxFsk', '12')
         ->call('addCompanion')
+        ->assertDispatched('notify', message: 'Begleitung hinzugefügt.')
         ->assertHasNoErrors()
         ->assertSet('name', '')
         ->assertSee('Familie');
@@ -67,9 +68,11 @@ test('a companion can be renamed and its FSK limit changed', function () {
         ->call('startEditing', $companion->id)
         ->assertSet('editName', 'Famile')
         ->assertSet('editMaxFsk', '12')
+        ->assertSeeHtml(['<label for="edit-companion-name"', '<label for="edit-companion-fsk"'])
         ->set('editName', 'Familie')
         ->set('editMaxFsk', '')
         ->call('saveCompanion')
+        ->assertDispatched('notify', message: 'Begleitung gespeichert.')
         ->assertHasNoErrors()
         ->assertSet('editingId', null);
 
@@ -96,7 +99,7 @@ test('deleting a companion keeps its viewings', function () {
     $viewing = Viewing::factory()->for(Movie::factory()->create())->create();
     $viewing->companions()->attach($companion);
 
-    Livewire::test(Settings::class)->call('deleteCompanion', $companion->id);
+    Livewire::test(Settings::class)->call('deleteCompanion', $companion->id)->assertDispatched('notify', message: 'Begleitung gelöscht.');
 
     expect(Companion::count())->toBe(0)
         ->and($viewing->fresh())->not->toBeNull()

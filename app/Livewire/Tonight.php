@@ -33,6 +33,11 @@ class Tonight extends Component
      */
     public const array TIME_LIMITS = ['100' => 100, '130' => 130];
 
+    /**
+     * So oft sieht die Seite im Abstand von drei Sekunden nach fehlenden Streaming-Infos.
+     */
+    private const int MAX_PROVIDER_CHECKS = 20;
+
     /** @var list<int|string> */
     #[Url(as: 'mit')]
     public array $companionIds = [];
@@ -58,6 +63,12 @@ class Tonight extends Component
     public array $shownTmdbIds = [];
 
     public ?string $notice = null;
+
+    /**
+     * Wie oft die Seite schon nachgesehen hat, ob die fehlenden Streaming-Infos da sind.
+     */
+    #[Locked]
+    public int $providerChecks = 0;
 
     public ViewingForm $form;
 
@@ -177,6 +188,23 @@ class Tonight extends Component
         }
 
         return $this->watchlistMoviesWithoutProviders()->count();
+    }
+
+    /**
+     * Lohnt sich das Nachsehen noch? Filme, die TMDB nicht kennt, bleiben sonst für immer „gerade geladen“.
+     */
+    #[Computed]
+    public function isWaitingForProviders(): bool
+    {
+        return $this->providerChecks < self::MAX_PROVIDER_CHECKS;
+    }
+
+    /**
+     * Läuft per wire:poll, solange Streaming-Infos fehlen; das neue Rendern zeigt, was inzwischen da ist.
+     */
+    public function checkProviders(): void
+    {
+        $this->providerChecks++;
     }
 
     /**
@@ -337,6 +365,7 @@ class Tonight extends Component
     {
         $this->shownTmdbIds = [];
         $this->notice = null;
+        $this->providerChecks = 0;
         unset($this->selectedCompanions, $this->maxFsk, $this->selectedProviderIds, $this->criteriaSummary, $this->moviesWithoutProviders, $this->result, $this->subscriptionsByMovie);
     }
 

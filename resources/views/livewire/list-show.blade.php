@@ -91,7 +91,7 @@
     @elseif ($movies->isEmpty())
         <x-placeholder>Kein Film passt zu diesen Filtern.</x-placeholder>
     @else
-        <ol @unless ($filterIsActive) wire:sort="moveMovie" @endunless class="divide-y divide-stone-800/70">
+        <ol @unless ($filterIsActive) wire:sort="moveMovie" @endunless class="divide-y divide-stone-800/70 transition-opacity" wire:loading.delay.class="opacity-50" wire:target="minOwnRating, minTmdbRating, genreId, decade, maxRuntime, maxFsk">
             @foreach ($movies as $movie)
                 @php($status = $statuses[$movie->tmdb_id])
                 <li wire:key="item-{{ $movie->tmdb_id }}" @unless ($filterIsActive) wire:sort:item="{{ $movie->tmdb_id }}" @endunless class="flex items-center gap-3 bg-stone-950 py-3">

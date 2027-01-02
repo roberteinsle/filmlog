@@ -12,10 +12,12 @@ use App\Services\Tmdb\TmdbClient;
 use App\Services\Tmdb\TmdbException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -34,7 +36,18 @@ class Settings extends Component
      */
     private const int OFFERED_PROVIDERS = 24;
 
-    public bool $plexSyncQueued = false;
+    /**
+     * So lange (Sekunden) wartet die Seite auf das Ende des Plex-Abgleichs; er selbst läuft danach weiter.
+     */
+    private const int PLEX_SYNC_WAIT_SECONDS = 120;
+
+    /**
+     * Unix-Zeit, zu der hier ein Plex-Abgleich angestoßen wurde; null = es läuft keiner.
+     */
+    #[Locked]
+    public ?int $plexSyncStartedAt = null;
+
+    public ?string $plexSyncMessage = null;
 
     public ?int $editingId = null;
 
@@ -186,8 +199,29 @@ class Settings extends Component
     public function syncPlex(PlexClient $plex): void
     {
         if ($plex->isConfigured()) {
+            $this->plexSyncStartedAt = now()->getTimestamp();
+            $this->plexSyncMessage = null;
             SyncPlexLibrary::dispatch();
-            $this->plexSyncQueued = true;
+        }
+    }
+
+    /**
+     * Läuft per wire:poll, solange der Abgleich nicht fertig ist.
+     */
+    public function checkPlexSync(): void
+    {
+        if ($this->plexSyncStartedAt === null) {
+            return;
+        }
+
+        $lastSync = Cache::get(SyncPlexLibrary::LAST_SYNC_CACHE_KEY);
+
+        if ($lastSync !== null && Carbon::parse($lastSync['at'])->getTimestamp() >= $this->plexSyncStartedAt) {
+            $this->plexSyncStartedAt = null;
+            $this->dispatch('notify', message: 'Plex abgeglichen.');
+        } elseif (now()->getTimestamp() - $this->plexSyncStartedAt >= self::PLEX_SYNC_WAIT_SECONDS) {
+            $this->plexSyncStartedAt = null;
+            $this->plexSyncMessage = 'Der Abgleich ist noch nicht fertig. Vielleicht ist Plex gerade nicht erreichbar; Filmlog versucht es im Hintergrund weiter.';
         }
     }
 

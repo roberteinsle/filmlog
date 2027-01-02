@@ -12,7 +12,7 @@ Bei jeder neuen Funktion oder jedem neuen Modul prüfen, wie es mit den bestehen
 
 - der Service-Container (`AppServiceProvider`: `TmdbClient`, `PlexClient`) für externe Dienste,
 - Actions in `app/Actions/` für fachliche Abläufe (z. B. `LogViewing`, `EnsureMovie`, `SyncMovie`),
-- Livewire-Events (z. B. `list-membership-changed`) zwischen Komponenten; kurze Erfolgsmeldungen nach Speichern und Löschen über `notify` (`$this->dispatch('notify', message: '…')`),
+- Livewire-Events (z. B. `list-membership-changed`) zwischen Komponenten; kurze Erfolgsmeldungen nach Speichern und Löschen über `notify` (`$this->dispatch('notify', message: '…')`); Verbindungsfehler meldet `resources/js/app.js` auf demselben Weg, Knöpfe mit Wartezeit nutzen `<x-loading-label>`,
 - der Scheduler (`routes/console.php`) und die Queue (`app/Jobs/`) für Hintergrundarbeit,
 - die Konfiguration (`config/filmlog.php`, `config/services.php`) statt verstreuter Konstanten.
 

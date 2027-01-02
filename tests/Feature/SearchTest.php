@@ -71,12 +71,24 @@ test('an empty result set says so', function () {
         ->assertSee('Kein Film gefunden für „gibtsnicht“.');
 });
 
-test('a TMDB outage shows a friendly message', function () {
-    Http::fake(['*' => Http::response([], 500)]);
+test('a TMDB outage shows a friendly message and can be retried', function () {
+    $isDown = true;
+    Http::fake(function () use (&$isDown) {
+        return $isDown
+            ? Http::response([], 500)
+            : Http::response(['page' => 1, 'results' => [['id' => 603, 'title' => 'Matrix']], 'total_results' => 1, 'total_pages' => 1]);
+    });
 
-    Livewire::test(Search::class)
+    $search = Livewire::test(Search::class)
         ->set('query', 'matrix')
-        ->assertSee('TMDB ist gerade nicht erreichbar.');
+        ->assertSee('TMDB ist gerade nicht erreichbar.')
+        ->assertSee('Noch einmal versuchen');
+
+    $isDown = false;
+
+    $search->call('$refresh')
+        ->assertSee('Matrix')
+        ->assertDontSee('TMDB ist gerade nicht erreichbar.');
 });
 
 test('very long queries are truncated before they are sent', function () {

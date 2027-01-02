@@ -69,9 +69,42 @@ test('the settings show the Plex status and start a sync', function () {
         ->assertSee('1 Film auf Plex')
         ->assertSee('noch nie abgeglichen')
         ->call('syncPlex')
-        ->assertSee('Abgleich läuft im Hintergrund');
+        ->assertSee('Abgleich läuft im Hintergrund')
+        ->assertSeeHtml('wire:poll.3s="checkPlexSync"');
 
     Queue::assertPushed(SyncPlexLibrary::class);
+});
+
+test('the settings notice by themselves when the sync is finished', function () {
+    actingAsLoggedInUser();
+    Cache::forever(SyncPlexLibrary::LAST_SYNC_CACHE_KEY, ['at' => now()->subDay()->toIso8601String(), 'movies' => 1]);
+
+    $settings = Livewire::test(Settings::class)
+        ->call('syncPlex')
+        ->call('checkPlexSync')
+        ->assertSee('Abgleich läuft im Hintergrund')
+        ->assertNotDispatched('notify');
+
+    app()->call([new SyncPlexLibrary, 'handle']);
+
+    $settings->call('checkPlexSync')
+        ->assertDispatched('notify', message: 'Plex abgeglichen.')
+        ->assertSee('3 Filme auf Plex')
+        ->assertSee('Jetzt abgleichen')
+        ->assertDontSeeHtml('wire:poll');
+});
+
+test('the settings stop waiting for a sync that does not finish', function () {
+    actingAsLoggedInUser();
+    $settings = Livewire::test(Settings::class)->call('syncPlex');
+
+    $this->travel(2)->minutes();
+
+    $settings->call('checkPlexSync')
+        ->assertSee('Der Abgleich ist noch nicht fertig.')
+        ->assertSee('Jetzt abgleichen')
+        ->assertDontSeeHtml('wire:poll')
+        ->assertNotDispatched('notify');
 });
 
 test('the settings say when Plex is not configured', function () {

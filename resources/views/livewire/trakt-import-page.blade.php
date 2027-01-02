@@ -37,15 +37,21 @@
             </ul>
 
             <form wire:submit="startImport" class="flex flex-wrap items-start gap-3 pt-2">
-                <div class="min-w-0 flex-1">
+                <div class="min-w-0 flex-1" x-data="{ uploaded: 0 }"
+                     x-on:livewire-upload-start="uploaded = 0" x-on:livewire-upload-progress="uploaded = $event.detail.progress">
                     <input type="file" wire:model="file" accept=".zip,application/zip" aria-label="Trakt-Export (ZIP)" @disabled($this->isRunning)
                            class="block w-full text-sm text-stone-400 file:mr-3 file:rounded-lg file:border-0 file:bg-stone-800 file:px-3 file:py-2 file:text-stone-200 hover:file:bg-stone-700">
-                    <div wire:loading wire:target="file" class="mt-1 text-xs text-stone-500">lädt hoch …</div>
+                    <div wire:loading.block wire:target="file" class="mt-3">
+                        <div class="h-2 overflow-hidden rounded-full bg-stone-800" role="progressbar" aria-label="Datei wird hochgeladen" x-bind:aria-valuenow="uploaded" aria-valuemin="0" aria-valuemax="100">
+                            <div class="h-full rounded-full bg-amber-400 transition-all" x-bind:style="{ width: uploaded + '%' }"></div>
+                        </div>
+                        <p class="mt-1 text-xs text-stone-500" x-text="uploaded < 100 ? 'Wird hochgeladen … ' + uploaded + ' %' : 'Wird geprüft …'"></p>
+                    </div>
                     @error('file') <p class="mt-1 text-sm text-red-400">{{ $message }}</p> @enderror
                 </div>
-                <button type="submit" @disabled($this->isRunning) wire:loading.attr="disabled" wire:target="file,startImport"
+                <button type="submit" @disabled($this->isRunning) wire:loading.attr="disabled" wire:target="file"
                         class="min-h-11 rounded-lg bg-amber-400 px-4 py-2 font-semibold text-stone-950 transition hover:bg-amber-300 disabled:opacity-50">
-                    Importieren
+                    <x-loading-label target="startImport" busy="Wird gestartet …">Importieren</x-loading-label>
                 </button>
             </form>
             @if ($this->isRunning)

@@ -62,7 +62,7 @@
     @endif
 
     @if ($error)
-        <x-placeholder>{{ $error }}</x-placeholder>
+        <x-load-error>{{ $error }}</x-load-error>
     @endif
 
     @if ($details)
@@ -146,7 +146,7 @@
                             <button type="button" wire:click="syncWithPlex" wire:loading.attr="disabled" wire:target="syncWithPlex"
                                     class="inline-flex min-h-11 items-center gap-1.5 text-sm text-stone-400 transition hover:text-stone-200 disabled:opacity-50">
                                 <svg class="size-3.5" wire:loading.class="animate-spin" wire:target="syncWithPlex" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6" /></svg>
-                                Mit Plex abgleichen
+                                <x-loading-label target="syncWithPlex" busy="Wird abgeglichen …">Mit Plex abgleichen</x-loading-label>
                             </button>
                             @if ($plexMessage)
                                 <span class="text-stone-400" role="status">{{ $plexMessage }}</span>

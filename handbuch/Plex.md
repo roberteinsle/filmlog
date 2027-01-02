@@ -25,6 +25,7 @@ Every night at 03:15, and on demand via **Jetzt abgleichen** in the settings or 
 
 - Films found get `on_plex = true` and their Plex rating key; films no longer on Plex are reset.
 - Films Filmlog did not know yet are created with title and year. Their details (age rating, runtime, genres, providers) are fetched by the queue shortly after, so filters may skip them for a few minutes.
+- After **Jetzt abgleichen** the settings report by themselves when the sync is finished, no reload needed.
 - The film page then shows **Auf Plex vorhanden**, and "Heute Abend" can suggest unseen Plex films when you switch the source to the Plex library.
 
 The library sync runs before the nightly TMDB refresh, so new Plex films get their details the same night.

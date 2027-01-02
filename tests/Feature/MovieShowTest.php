@@ -86,6 +86,7 @@ test('a TMDB outage still shows the banner and the cached title', function () {
     $this->get(route('movie', 603))
         ->assertOk()
         ->assertSee('TMDB ist gerade nicht erreichbar.')
+        ->assertSee('Noch einmal versuchen')
         ->assertSee('Gesehen am 16.10.2026, deine Bewertung: 9')
         ->assertSee('Matrix');
 });

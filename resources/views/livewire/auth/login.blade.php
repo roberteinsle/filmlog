@@ -30,7 +30,7 @@
             <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M15 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM3 21v-1a6 6 0 0 1 9.5-4.9M17 14v7M17 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 18h2" />
             </svg>
-            Mit Passkey anmelden
+            <span x-text="busy ? 'Warte auf Passkey …' : 'Mit Passkey anmelden'">Mit Passkey anmelden</span>
         </button>
         <p x-show="passkeyError" x-text="passkeyError" class="text-sm text-red-400"></p>
 
@@ -60,10 +60,10 @@
                     @error('email') <p class="mt-1.5 text-sm text-red-400">{{ $message }}</p> @enderror
                 </div>
 
-                <button type="submit" wire:loading.attr="disabled"
+                <button type="submit"
                         x-bind:class="supportsPasskeys ? 'border border-stone-700 text-stone-200 hover:border-stone-500' : 'bg-amber-400 text-stone-950 hover:bg-amber-300'"
                         class="w-full rounded-lg py-2.5 font-medium transition disabled:opacity-60">
-                    Login-Link senden
+                    <x-loading-label target="sendLink" busy="Wird gesendet …">Login-Link senden</x-loading-label>
                 </button>
             </form>
         @endif

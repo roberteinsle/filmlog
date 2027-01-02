@@ -44,7 +44,7 @@
         <div class="mb-4 rounded-lg border border-stone-800 bg-stone-900/60 px-3 py-2.5 text-sm text-stone-300">
             @if ($this->passkeys->isNotEmpty())
                 Zum Ändern kurz bestätigen.
-                <button type="button" x-on:click="confirmWithPasskey" x-bind:disabled="busy" class="ml-1 font-medium text-amber-400 hover:text-amber-300 disabled:opacity-60">Mit Passkey bestätigen</button>
+                <button type="button" x-on:click="confirmWithPasskey" x-bind:disabled="busy" class="ml-1 font-medium text-amber-400 hover:text-amber-300 disabled:opacity-60"><span x-text="busy ? 'Warte auf Passkey …' : 'Mit Passkey bestätigen'">Mit Passkey bestätigen</span></button>
             @else
                 Zum Ändern bitte ab- und neu anmelden.
             @endif
@@ -87,7 +87,7 @@
                        class="min-h-11 w-full rounded-lg border border-stone-700 bg-stone-900 px-3 py-2 text-base outline-none placeholder:text-stone-500 focus:border-amber-400 sm:text-sm">
             </div>
             <button type="submit" x-bind:disabled="busy"
-                    class="min-h-11 rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-stone-950 hover:bg-amber-300 disabled:opacity-60">Passkey hinzufügen</button>
+                    class="min-h-11 rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-stone-950 hover:bg-amber-300 disabled:opacity-60"><span x-text="busy ? 'Warte auf Passkey …' : 'Passkey hinzufügen'">Passkey hinzufügen</span></button>
         </form>
     @endif
 
@@ -134,7 +134,7 @@
                     <input id="setup-code" type="text" wire:model="setupCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 Ziffern"
                            class="min-h-11 w-full rounded-lg border border-stone-700 bg-stone-900 px-3 py-2 font-mono text-base outline-none placeholder:font-sans placeholder:text-stone-500 focus:border-amber-400 sm:text-sm">
                 </div>
-                <button type="submit" class="min-h-11 rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-stone-950 hover:bg-amber-300">Bestätigen</button>
+                <button type="submit" class="min-h-11 rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-stone-950 hover:bg-amber-300"><x-loading-label target="confirmTwoFactorSetup" busy="Wird geprüft …">Bestätigen</x-loading-label></button>
                 <button type="button" wire:click="cancelTwoFactorSetup" class="min-h-11 px-2 py-2 text-sm text-stone-400 hover:text-stone-100">Abbrechen</button>
                 @error('setupCode') <p class="w-full text-sm text-red-400">{{ $message }}</p> @enderror
             </form>

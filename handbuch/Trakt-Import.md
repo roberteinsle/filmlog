@@ -5,7 +5,7 @@ A one time upload brings your Trakt history into Filmlog. You can import the sam
 ## How to
 
 1. Export your data from Trakt (the official export or a backup tool that writes Trakt API JSON files).
-2. In Filmlog open *Einstellungen → Daten → Trakt-Import öffnen* and upload the ZIP (up to 50 MB).
+2. In Filmlog open *Einstellungen → Daten → Trakt-Import öffnen* and upload the ZIP (up to 50 MB). A bar shows how much is uploaded.
 3. The import runs in the background. The page shows the progress and, when finished, a report.
 
 ## What is imported

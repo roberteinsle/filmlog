@@ -111,7 +111,11 @@
         @endif
 
         @if ($this->moviesWithoutProviders > 0)
-            <p class="mb-3 text-sm text-amber-300">Für {{ $this->moviesWithoutProviders }} Watchlist-{{ $this->moviesWithoutProviders === 1 ? 'Film' : 'Filme' }} werden die Streaming-Infos gerade geladen – gleich neu laden.</p>
+            @if ($this->isWaitingForProviders)
+                <p wire:poll.3s="checkProviders" class="mb-3 text-sm text-amber-300">Für {{ $this->moviesWithoutProviders }} Watchlist-{{ $this->moviesWithoutProviders === 1 ? 'Film' : 'Filme' }} werden die Streaming-Infos gerade geladen …</p>
+            @else
+                <p class="mb-3 text-sm text-stone-400">Für {{ $this->moviesWithoutProviders }} Watchlist-{{ $this->moviesWithoutProviders === 1 ? 'Film' : 'Filme' }} fehlen noch die Streaming-Infos. Filmlog holt sie spätestens in der Nacht nach.</p>
+            @endif
         @endif
 
         @if ($result['suggestions']->isEmpty())
@@ -124,7 +128,7 @@
                 @endif
             </x-placeholder>
         @else
-            <ul class="grid gap-4 sm:grid-cols-3" wire:loading.class="opacity-60">
+            <ul class="grid gap-4 sm:grid-cols-3" wire:loading.class="opacity-60" wire:target="chooseSource, chooseAllProviders, toggleProvider, chooseAlone, toggleCompanion, chooseTime, chooseMood, otherSuggestions, nowPlaying">
                 @foreach ($result['suggestions'] as $movie)
                     <li wire:key="suggestion-{{ $movie->tmdb_id }}" class="flex gap-4 rounded-xl border border-stone-800 bg-stone-900/40 p-3 sm:flex-col">
                         <a href="{{ route('movie', $movie->tmdb_id) }}" wire:navigate class="shrink-0">
@@ -170,7 +174,7 @@
             </ul>
 
             <div class="mt-4 text-center">
-                <button type="button" wire:click="otherSuggestions" class="min-h-11 rounded-lg border border-stone-700 px-4 py-2 text-sm text-stone-300 hover:border-stone-500">Andere Vorschläge</button>
+                <button type="button" wire:click="otherSuggestions" class="min-h-11 rounded-lg border border-stone-700 px-4 py-2 text-sm text-stone-300 hover:border-stone-500"><x-loading-label target="otherSuggestions" busy="Wird geladen …">Andere Vorschläge</x-loading-label></button>
             </div>
         @endif
     </section>

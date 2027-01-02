@@ -29,7 +29,7 @@
                                         @endforeach
                                     </select>
                                 </div>
-                                <button type="submit" class="min-h-11 rounded-lg bg-amber-400 px-3 py-1.5 text-sm font-semibold text-stone-950 hover:bg-amber-300">Speichern</button>
+                                <button type="submit" class="min-h-11 rounded-lg bg-amber-400 px-3 py-1.5 text-sm font-semibold text-stone-950 hover:bg-amber-300"><x-loading-label target="saveCompanion" busy="Wird gespeichert …">Speichern</x-loading-label></button>
                                 <button type="button" wire:click="cancelEditing" class="min-h-11 px-2 py-1.5 text-sm text-stone-400 hover:text-stone-100">Abbrechen</button>
                                 @error('editName') <p class="w-full text-sm text-red-400">{{ $message }}</p> @enderror
                                 @error('editMaxFsk') <p class="w-full text-sm text-red-400">{{ $message }}</p> @enderror
@@ -69,7 +69,7 @@
                     @endforeach
                 </select>
             </div>
-            <button type="submit" class="min-h-11 rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-stone-950 hover:bg-amber-300">Hinzufügen</button>
+            <button type="submit" class="min-h-11 rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-stone-950 hover:bg-amber-300"><x-loading-label target="addCompanion" busy="Wird gespeichert …">Hinzufügen</x-loading-label></button>
             @error('name') <p class="w-full text-sm text-red-400">{{ $message }}</p> @enderror
             @error('maxFsk') <p class="w-full text-sm text-red-400">{{ $message }}</p> @enderror
         </form>
@@ -151,10 +151,16 @@
                                 · noch nie abgeglichen
                             @endif
                         </span>
-                        @if ($plexSyncQueued)
-                            <span class="text-amber-300">Abgleich läuft im Hintergrund – Seite gleich neu laden.</span>
+                        @if ($plexSyncStartedAt !== null)
+                            <span wire:poll.3s="checkPlexSync" role="status" class="inline-flex min-h-11 items-center gap-2 text-amber-300">
+                                <svg class="size-4 shrink-0 motion-safe:animate-spin" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6" /></svg>
+                                Abgleich läuft im Hintergrund …
+                            </span>
                         @else
                             <button type="button" wire:click="syncPlex" class="min-h-11 text-amber-300 hover:text-amber-200">Jetzt abgleichen</button>
+                            @if ($plexSyncMessage)
+                                <p role="status" class="w-full text-stone-400">{{ $plexSyncMessage }}</p>
+                            @endif
                         @endif
                     @endif
                 </dd>

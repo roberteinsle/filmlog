@@ -34,7 +34,7 @@
     @elseif ($entries->isEmpty())
         <x-placeholder>Die Kinocharts {{ $this->selectedYear }} werden von InsideKino geladen …</x-placeholder>
     @else
-        <ol class="divide-y divide-stone-800/70">
+        <ol class="divide-y divide-stone-800/70 transition-opacity" wire:loading.delay.class="opacity-50" wire:target="chooseYear">
             @foreach ($entries as $entry)
                 @php($movie = $entry->movie)
                 <li wire:key="chart-{{ $entry->id }}" class="flex items-center gap-3 py-3">

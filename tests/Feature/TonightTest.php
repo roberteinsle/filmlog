@@ -273,6 +273,37 @@ test('missing streaming info is fetched when filtering by subscription', functio
     Queue::assertPushed(RefreshMovie::class, 1);
 });
 
+test('the page shows missing streaming info as soon as it arrives', function () {
+    Queue::fake();
+    StreamingSubscription::factory()->create(['provider_id' => 337, 'name' => 'Disney Plus']);
+    $unknown = tonightCandidate(['title' => 'Noch ohne Infos', 'provider_ids' => null]);
+
+    $tonight = Livewire::test(Tonight::class)
+        ->call('toggleProvider', 337)
+        ->assertSeeHtml('wire:poll.3s="checkProviders"')
+        ->assertDontSee('Noch ohne Infos');
+
+    $unknown->update(['provider_ids' => [337]]);
+
+    $tonight->call('checkProviders')
+        ->assertSee('Noch ohne Infos')
+        ->assertDontSeeHtml('wire:poll');
+});
+
+test('the page stops checking for streaming info that never arrives', function () {
+    Queue::fake();
+    StreamingSubscription::factory()->create(['provider_id' => 337, 'name' => 'Disney Plus']);
+    tonightCandidate(['provider_ids' => null]);
+
+    $tonight = Livewire::test(Tonight::class)->call('toggleProvider', 337);
+
+    foreach (range(1, 20) as $check) {
+        $tonight->call('checkProviders');
+    }
+
+    $tonight->assertSee('fehlen noch die Streaming-Infos')->assertDontSeeHtml('wire:poll');
+});
+
 test('without subscriptions the filter links to the settings', function () {
     Livewire::test(Tonight::class)->assertSee('Streaming-Abos in den Einstellungen wählen');
 });

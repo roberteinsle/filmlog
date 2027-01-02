@@ -54,6 +54,6 @@
 
     <div class="flex gap-2 pt-1 sm:justify-end">
         <button type="button" wire:click="{{ $cancel }}" class="min-h-11 flex-1 rounded-lg px-4 py-2 text-sm text-stone-300 hover:text-stone-100 sm:flex-none">Abbrechen</button>
-        <button type="submit" class="min-h-11 flex-1 rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-stone-950 transition hover:bg-amber-300 sm:flex-none disabled:opacity-60" wire:loading.attr="disabled" wire:target="{{ $submit }}">{{ $submitLabel }}</button>
+        <button type="submit" class="min-h-11 flex-1 rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-stone-950 transition hover:bg-amber-300 sm:flex-none disabled:opacity-60"><x-loading-label target="{{ $submit }}" busy="Wird gespeichert …">{{ $submitLabel }}</x-loading-label></button>
     </div>
 </form>

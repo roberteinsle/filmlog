@@ -20,7 +20,15 @@ On the film page the banner of a seen film can be expanded. It lists every viewi
 
 ## Confirmations
 
-After saving or deleting, a short message such as "Sichtung gespeichert." appears at the top of the screen and disappears by itself after four seconds. It never blocks taps. Errors do not use it; they stay next to the field or action they belong to.
+After saving or deleting, a short message such as "Sichtung gespeichert." appears at the top of the screen and disappears by itself after four seconds. It never blocks taps. Errors stay next to the field or action they belong to, with one exception: if an action never reaches Filmlog (no network) or fails on the server, the same spot shows a red message for eight seconds. What you typed stays in the form, so you can simply try again.
+
+## Loading states
+
+- Buttons react to a tap right away. If the answer takes longer than a moment, their label changes, for example to "Wird gespeichert …", and forms cannot be sent twice.
+- While a search or filter is running, the old results are dimmed instead of disappearing.
+- Posters fade in once they are loaded (not with reduced motion enabled on the device).
+- If TMDB is unreachable, search and film page offer **Noch einmal versuchen**.
+- Work in the background updates the page by itself: cinema charts, Trakt import (with upload percentage), Plex sync and missing streaming info in "Heute Abend". If a Plex sync takes longer than two minutes, the settings say so and stop waiting; the sync itself carries on.
 
 ## Search (Suche)
 

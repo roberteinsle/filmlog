@@ -29,7 +29,7 @@
                                         <input id="edit-list-name" type="text" wire:model="editName" maxlength="50" required
                                                class="min-h-11 w-full rounded-lg border border-stone-700 bg-stone-900 px-3 py-1.5 text-base outline-none focus:border-amber-400 sm:text-sm">
                                     </div>
-                                    <button type="submit" class="min-h-11 rounded-lg bg-amber-400 px-3 py-1.5 text-sm font-semibold text-stone-950 hover:bg-amber-300">Speichern</button>
+                                    <button type="submit" class="min-h-11 rounded-lg bg-amber-400 px-3 py-1.5 text-sm font-semibold text-stone-950 hover:bg-amber-300"><x-loading-label target="saveList" busy="Wird gespeichert …">Speichern</x-loading-label></button>
                                     <button type="button" wire:click="cancelEditing" class="min-h-11 px-2 py-1.5 text-sm text-stone-400 hover:text-stone-100">Abbrechen</button>
                                     @error('editName') <p class="w-full text-sm text-red-400">{{ $message }}</p> @enderror
                                 </form>
@@ -53,7 +53,7 @@
                     <input id="new-list-name" type="text" wire:model="name" maxlength="50" placeholder="z. B. Klassiker nachholen"
                            class="min-h-11 w-full rounded-lg border border-stone-700 bg-stone-900 px-3 py-2 text-base outline-none placeholder:text-stone-500 focus:border-amber-400 sm:text-sm">
                 </div>
-                <button type="submit" class="min-h-11 rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-stone-950 hover:bg-amber-300">Anlegen</button>
+                <button type="submit" class="min-h-11 rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-stone-950 hover:bg-amber-300"><x-loading-label target="createList" busy="Wird angelegt …">Anlegen</x-loading-label></button>
                 @error('name') <p class="w-full text-sm text-red-400">{{ $message }}</p> @enderror
             </form>
         </section>

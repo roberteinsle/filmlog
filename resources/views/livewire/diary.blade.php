@@ -21,7 +21,7 @@
             und trag ihn als gesehen ein.
         </x-placeholder>
     @else
-        <div class="space-y-8">
+        <div class="space-y-8 transition-opacity" wire:loading.delay.class="opacity-50" wire:target="filterViewings">
             @foreach ($months as $month => $viewings)
                 <section wire:key="month-{{ $month }}">
                     <h2 class="sticky top-14 z-10 -mx-4 mb-2 flex items-baseline justify-between bg-stone-950/95 px-4 py-2 text-sm font-medium tracking-wide text-stone-400 uppercase backdrop-blur">
@@ -83,7 +83,7 @@
 
         @if ($hasMore)
             <div class="mt-6 text-center">
-                <button type="button" wire:click="showMore" class="min-h-11 rounded-lg border border-stone-700 px-4 py-2 text-sm text-stone-300 hover:border-stone-500">Ältere Sichtungen anzeigen</button>
+                <button type="button" wire:click="showMore" class="min-h-11 rounded-lg border border-stone-700 px-4 py-2 text-sm text-stone-300 hover:border-stone-500"><x-loading-label target="showMore" busy="Wird geladen …">Ältere Sichtungen anzeigen</x-loading-label></button>
             </div>
         @endif
     @endif

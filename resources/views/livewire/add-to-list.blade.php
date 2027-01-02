@@ -43,7 +43,7 @@
                     <input id="new-list-name-{{ $tmdbId }}" type="text" wire:model="newListName" maxlength="50" placeholder="z. B. Klassiker nachholen"
                            class="min-h-11 w-full rounded-lg border border-stone-700 bg-stone-950 px-3 py-2 text-base outline-none placeholder:text-stone-500 focus:border-amber-400 sm:text-sm">
                 </div>
-                <button type="submit" class="min-h-11 rounded-lg border border-stone-700 px-3 py-2 text-sm text-stone-200 hover:border-stone-500">Anlegen</button>
+                <button type="submit" class="min-h-11 rounded-lg border border-stone-700 px-3 py-2 text-sm text-stone-200 hover:border-stone-500"><x-loading-label target="createList" busy="Wird angelegt …">Anlegen</x-loading-label></button>
                 @error('newListName') <p class="w-full text-sm text-red-400">{{ $message }}</p> @enderror
             </form>
 

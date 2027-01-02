@@ -13,9 +13,9 @@
             @error('code') <p class="mt-1.5 text-sm text-red-400">{{ $message }}</p> @enderror
         </div>
 
-        <button type="submit" wire:loading.attr="disabled"
+        <button type="submit"
                 class="w-full rounded-lg bg-amber-400 py-2.5 font-medium text-stone-950 transition hover:bg-amber-300 disabled:opacity-60">
-            Anmelden
+            <x-loading-label target="verify" busy="Wird geprüft …">Anmelden</x-loading-label>
         </button>
     </form>
 
